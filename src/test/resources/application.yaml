@@ -20,10 +20,10 @@ spring:
   data:
     redis:
       ssl.enabled: false
-      username: ${VALKEY_USERNAME_SYKMELDINGER_IDENTER_V2}
-      password: ${VALKEY_PASSWORD_SYKMELDINGER_IDENTER_V2}
-      host: ${VALKEY_HOST_SYKMELDINGER_IDENTER_V2}
-      port: ${VALKEY_PORT_SYKMELDINGER_IDENTER_V2}
+      username: ${VALKEY_USERNAME_FLEX_SYKMELDINGER_BACKEND_VALKEY}
+      password: ${VALKEY_PASSWORD_FLEX_SYKMELDINGER_BACKEND_VALKEY}
+      host: ${VALKEY_HOST_FLEX_SYKMELDINGER_BACKEND_VALKEY}
+      port: ${VALKEY_PORT_FLEX_SYKMELDINGER_BACKEND_VALKEY}
   cache:
     cache-names:
       - flex-folkeregister-identer-med-historikk

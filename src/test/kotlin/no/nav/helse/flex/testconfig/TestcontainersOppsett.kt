@@ -58,10 +58,10 @@ object TestcontainersOppsett {
             System.setProperty("KAFKA_BROKERS", bootstrapServers)
         }
         valkeyContainer.run {
-            System.setProperty("VALKEY_HOST_SYKMELDINGER_IDENTER_V2", host)
-            System.setProperty("VALKEY_PORT_SYKMELDINGER_IDENTER_V2", firstMappedPort.toString())
-            System.setProperty("VALKEY_USERNAME_SYKMELDINGER_IDENTER_V2", "default")
-            System.setProperty("VALKEY_PASSWORD_SYKMELDINGER_IDENTER_V2", "")
+            System.setProperty("VALKEY_HOST_FLEX_SYKMELDINGER_BACKEND_VALKEY", host)
+            System.setProperty("VALKEY_PORT_FLEX_SYKMELDINGER_BACKEND_VALKEY", firstMappedPort.toString())
+            System.setProperty("VALKEY_USERNAME_FLEX_SYKMELDINGER_BACKEND_VALKEY", "default")
+            System.setProperty("VALKEY_PASSWORD_FLEX_SYKMELDINGER_BACKEND_VALKEY", "")
         }
     }
 
