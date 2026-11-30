@@ -1,6 +1,6 @@
 version: v1
 type: Valkey
-name: sykmeldinger-identer-v2
+name: flex-sykmeldinger-backend-valkey
 spec:
   tier: SingleNode
   memory: 1GB
