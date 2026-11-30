@@ -20,12 +20,16 @@ spring:
   data:
     redis:
       ssl.enabled: false
-      username: ${VALKEY_USERNAME_SESSIONS}
-      password: ${VALKEY_PASSWORD_SESSIONS}
-      host: ${VALKEY_HOST_SESSIONS}
-      port: ${VALKEY_PORT_SESSIONS}
+      username: ${VALKEY_USERNAME_FLEX_SYKMELDINGER_BACKEND_VALKEY}
+      password: ${VALKEY_PASSWORD_FLEX_SYKMELDINGER_BACKEND_VALKEY}
+      host: ${VALKEY_HOST_FLEX_SYKMELDINGER_BACKEND_VALKEY}
+      port: ${VALKEY_PORT_FLEX_SYKMELDINGER_BACKEND_VALKEY}
   cache:
+    cache-names:
+      - flex-folkeregister-identer-med-historikk
+      - flex-foedselsdato
     redis:
+      enable-statistics: true
       time-to-live: 1h
 
 NAIS_TOKEN_INTROSPECTION_ENDPOINT: test

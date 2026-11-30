@@ -46,7 +46,7 @@ spec:
   tokenx:
     enabled: true
   valkey:
-    - instance: sessions
+    - instance: flex-sykmeldinger-backend-valkey
       access: readwrite
   accessPolicy:
     outbound:
