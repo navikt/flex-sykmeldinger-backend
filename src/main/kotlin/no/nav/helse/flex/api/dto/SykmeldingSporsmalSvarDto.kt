@@ -72,5 +72,6 @@ enum class ArbeidssituasjonDTO {
     JORDBRUKER,
     ARBEIDSLEDIG,
     PERMITTERT,
+    VERNEPLIKTIG,
     ANNET,
 }

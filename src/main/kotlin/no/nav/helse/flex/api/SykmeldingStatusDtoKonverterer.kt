@@ -73,7 +73,12 @@ class SykmeldingStatusDtoKonverterer {
                     egenmeldingsdager = brukerSvar.egenmeldingsdager?.tilDatolisteFormSvar(),
                     harBruktEgenmeldingsdager = brukerSvar.harEgenmeldingsdager?.tilJaEllerNeiFormSvar(),
                 )
-
+            is VernepliktigBrukerSvar ->
+                SykmeldingSporsmalSvarDto(
+                    erOpplysningeneRiktige = brukerSvar.erOpplysningeneRiktige.tilJaEllerNeiFormSvar(),
+                    arbeidssituasjon = brukerSvar.arbeidssituasjon.tilArbeidssituasjonFormSvar(),
+                    uriktigeOpplysninger = brukerSvar.uriktigeOpplysninger?.tilUriktigeOpplysningerFormSvar(),
+                )
             is AnnetArbeidssituasjonBrukerSvar ->
                 SykmeldingSporsmalSvarDto(
                     erOpplysningeneRiktige = brukerSvar.erOpplysningeneRiktige.tilJaEllerNeiFormSvar(),
@@ -188,6 +193,7 @@ class SykmeldingStatusDtoKonverterer {
                     Arbeidssituasjon.FRILANSER -> ArbeidssituasjonDTO.FRILANSER
                     Arbeidssituasjon.NAERINGSDRIVENDE -> ArbeidssituasjonDTO.NAERINGSDRIVENDE
                     Arbeidssituasjon.JORDBRUKER -> ArbeidssituasjonDTO.JORDBRUKER
+                    Arbeidssituasjon.VERNEPLIKTIG -> ArbeidssituasjonDTO.VERNEPLIKTIG
                     Arbeidssituasjon.ANNET -> ArbeidssituasjonDTO.ANNET
                 },
         )

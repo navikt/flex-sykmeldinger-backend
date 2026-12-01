@@ -99,6 +99,7 @@ fun Sykmelding.tilsvarendeVentetidForArbeidssituasjon(arbeidssituasjon: Arbeidss
             ARBEIDSTAKER,
             ARBEIDSLEDIG,
             PERMITTERT,
+            VERNEPLIKTIG,
             ANNET,
             -> throw IllegalArgumentException("Ventetid er ikke relevant for Arbeidssituasjon $arbeidssituasjon")
         }

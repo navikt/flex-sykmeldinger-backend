@@ -47,6 +47,7 @@ class SykmeldingHendelseHandterer(
                 is FrilanserBrukerSvar,
                 is JordbrukerBrukerSvar,
                 is NaringsdrivendeBrukerSvar,
+                is VernepliktigBrukerSvar,
                 is AnnetArbeidssituasjonBrukerSvar,
                 -> {
                     HendelseStatus.SENDT_TIL_NAV

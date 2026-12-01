@@ -8,5 +8,6 @@ enum class Arbeidssituasjon {
     FRILANSER,
     NAERINGSDRIVENDE,
     JORDBRUKER,
+    VERNEPLIKTIG,
     ANNET,
 }

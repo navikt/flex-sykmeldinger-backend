@@ -11,6 +11,7 @@ enum class TilleggsinfoType {
     FRILANSER,
     NAERINGSDRIVENDE,
     JORDBRUKER,
+    VERNEPLIKTIG,
     ANNET,
     UTDATERT_FORMAT,
 }
@@ -26,6 +27,7 @@ sealed interface Tilleggsinfo {
                     TilleggsinfoType.FRILANSER -> FrilanserTilleggsinfo::class
                     TilleggsinfoType.NAERINGSDRIVENDE -> NaringsdrivendeTilleggsinfo::class
                     TilleggsinfoType.ARBEIDSLEDIG -> ArbeidsledigTilleggsinfo::class
+                    TilleggsinfoType.VERNEPLIKTIG -> VernepliktigTilleggsinfo::class
                     TilleggsinfoType.ANNET -> AnnetArbeidssituasjonTilleggsinfo::class
                     TilleggsinfoType.PERMITTERT -> PermittertTilleggsinfo::class
                     TilleggsinfoType.FISKER -> FiskerTilleggsinfo::class
@@ -70,6 +72,10 @@ data object JordbrukerTilleggsinfo : Tilleggsinfo {
 
 data object NaringsdrivendeTilleggsinfo : Tilleggsinfo {
     override val type: TilleggsinfoType = TilleggsinfoType.NAERINGSDRIVENDE
+}
+
+data object VernepliktigTilleggsinfo : Tilleggsinfo {
+    override val type: TilleggsinfoType = TilleggsinfoType.VERNEPLIKTIG
 }
 
 data object AnnetArbeidssituasjonTilleggsinfo : Tilleggsinfo {
