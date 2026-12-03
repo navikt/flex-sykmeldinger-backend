@@ -52,6 +52,7 @@ class TilleggsinfoSammenstillerService(
             is FrilanserBrukerSvar -> FrilanserTilleggsinfo
             is JordbrukerBrukerSvar -> JordbrukerTilleggsinfo
             is NaringsdrivendeBrukerSvar -> NaringsdrivendeTilleggsinfo
+            is VernepliktigBrukerSvar -> VernepliktigTilleggsinfo
             is AnnetArbeidssituasjonBrukerSvar -> AnnetArbeidssituasjonTilleggsinfo
             is UtdatertFormatBrukerSvar -> throw IllegalArgumentException(
                 "Kan ikke sammenstille tilleggsinfo for bruker svar av type: ${brukerSvar.type}",

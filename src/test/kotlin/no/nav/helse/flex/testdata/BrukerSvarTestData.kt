@@ -176,6 +176,18 @@ fun lagAnnetArbeidssituasjonBrukerSvar(
         uriktigeOpplysninger = uriktigeOpplysninger,
     )
 
+fun lagVernepliktigBrukerSvar(
+    arbeidssituasjon: SporsmalSvar<Arbeidssituasjon> =
+        lagSporsmalSvar(Arbeidssituasjon.VERNEPLIKTIG),
+    erOpplysningeneRiktige: SporsmalSvar<Boolean> = lagSporsmalSvar(true),
+    uriktigeOpplysninger: SporsmalSvar<List<UriktigeOpplysning>>? = null,
+): VernepliktigBrukerSvar =
+    VernepliktigBrukerSvar(
+        arbeidssituasjon = arbeidssituasjon,
+        erOpplysningeneRiktige = erOpplysningeneRiktige,
+        uriktigeOpplysninger = uriktigeOpplysninger,
+    )
+
 fun lagUtdatertFormatBrukerSvar(
     arbeidssituasjon: SporsmalSvar<Arbeidssituasjon> =
         lagSporsmalSvar(Arbeidssituasjon.ARBEIDSTAKER),

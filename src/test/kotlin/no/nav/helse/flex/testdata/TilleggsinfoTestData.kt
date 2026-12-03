@@ -43,6 +43,8 @@ fun lagNaringsdrivendeTilleggsinfo(): NaringsdrivendeTilleggsinfo = Naringsdrive
 
 fun lagAnnetArbeidssituasjonTilleggsinfo(): AnnetArbeidssituasjonTilleggsinfo = AnnetArbeidssituasjonTilleggsinfo
 
+fun lagVernepliktigTilleggsinfo(): VernepliktigTilleggsinfo = VernepliktigTilleggsinfo
+
 fun lagUtdatertFormatTilleggsinfo(
     arbeidsgiver: UtdatertFormatArbeidsgiver? = null,
     tidligereArbeidsgiver: TidligereArbeidsgiver? = null,

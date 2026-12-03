@@ -675,4 +675,32 @@ class TilleggsinfoSammenstillerServiceTest : FakesTestOppsett() {
                 }
         }
     }
+
+    @Nested
+    inner class Vernepliktig {
+        @Test
+        fun `burde returnere riktig tilleggsinfo`() {
+            val sykmelding =
+                lagSykmelding(
+                    sykmeldingGrunnlag = lagSykmeldingGrunnlag(id = "2", lagPasient(fnr = "fnr")),
+                )
+
+            val brukerSvar =
+                lagVernepliktigBrukerSvar()
+
+            val tilleggsinfo =
+                sammenstillerService.sammenstillTilleggsinfo(
+                    identer = PersonIdenter("fnr"),
+                    sykmelding = sykmelding,
+                    brukerSvar = brukerSvar,
+                )
+
+            tilleggsinfo
+                .shouldNotBeNull()
+                .shouldBeInstanceOf<VernepliktigTilleggsinfo>()
+                .also {
+                    it.type shouldBe TilleggsinfoType.VERNEPLIKTIG
+                }
+        }
+    }
 }

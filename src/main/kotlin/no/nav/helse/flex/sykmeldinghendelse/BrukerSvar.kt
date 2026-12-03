@@ -12,6 +12,7 @@ enum class BrukerSvarType {
     FRILANSER,
     JORDBRUKER,
     NAERINGSDRIVENDE,
+    VERNEPLIKTIG,
     ANNET,
     UTDATERT_FORMAT,
 }
@@ -35,6 +36,7 @@ sealed interface BrukerSvar {
                         BrukerSvarType.FRILANSER -> FrilanserBrukerSvar::class
                         BrukerSvarType.JORDBRUKER -> JordbrukerBrukerSvar::class
                         BrukerSvarType.NAERINGSDRIVENDE -> NaringsdrivendeBrukerSvar::class
+                        BrukerSvarType.VERNEPLIKTIG -> VernepliktigBrukerSvar::class
                         BrukerSvarType.ANNET -> AnnetArbeidssituasjonBrukerSvar::class
                         BrukerSvarType.UTDATERT_FORMAT -> UtdatertFormatBrukerSvar::class
                     }
@@ -124,6 +126,14 @@ data class NaringsdrivendeBrukerSvar(
     override val uriktigeOpplysninger: SporsmalSvar<List<UriktigeOpplysning>>? = null,
 ) : BrukerSvar {
     override val type = BrukerSvarType.NAERINGSDRIVENDE
+}
+
+data class VernepliktigBrukerSvar(
+    override val erOpplysningeneRiktige: SporsmalSvar<Boolean>,
+    override val arbeidssituasjon: SporsmalSvar<Arbeidssituasjon>,
+    override val uriktigeOpplysninger: SporsmalSvar<List<UriktigeOpplysning>>? = null,
+) : BrukerSvar {
+    override val type = BrukerSvarType.VERNEPLIKTIG
 }
 
 data class AnnetArbeidssituasjonBrukerSvar(

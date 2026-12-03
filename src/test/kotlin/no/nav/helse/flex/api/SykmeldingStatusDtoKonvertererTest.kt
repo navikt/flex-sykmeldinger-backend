@@ -87,6 +87,9 @@ class SykmeldingStatusDtoKonvertererTest : FakesTestOppsett() {
             "ANNET" to (
                 lagArbeidsledigTilleggsinfo() to null
             ),
+            "VERNEPLIKTIG" to (
+                lagVernepliktigTilleggsinfo() to null
+            ),
             "UTDATERT_FORMAT" to (
                 lagUtdatertFormatTilleggsinfo(
                     arbeidsgiver =
@@ -1029,6 +1032,83 @@ class SykmeldingStatusDtoKonvertererTest : FakesTestOppsett() {
             konvertertStatus.run {
                 erOpplysningeneRiktige.svar shouldBe JaEllerNei.NEI
                 arbeidssituasjon.svar shouldBe ArbeidssituasjonDTO.ANNET
+                uriktigeOpplysninger.shouldBeNull()
+                arbeidsgiverOrgnummer.shouldBeNull()
+                riktigNarmesteLeder.shouldBeNull()
+                harBruktEgenmeldingsdager.shouldBeNull()
+                egenmeldingsdager.shouldBeNull()
+                sykFoerSykmeldingen.shouldBeNull()
+                harBruktEgenmelding.shouldBeNull()
+                egenmeldingsperioder.shouldBeNull()
+                harForsikring.shouldBeNull()
+                arbeidsledig.shouldBeNull()
+                fisker.shouldBeNull()
+            }
+        }
+
+        @Test
+        fun `Vernepliktig med alle svar og sporsmalstekst`() {
+            val brukerSvar =
+                VernepliktigBrukerSvar(
+                    erOpplysningeneRiktige =
+                        SporsmalSvar(
+                            sporsmaltekst = "Er opplysningene riktige?",
+                            svar = true,
+                        ),
+                    arbeidssituasjon =
+                        SporsmalSvar(
+                            sporsmaltekst = "Hvilken arbeidssituasjon?",
+                            svar = Arbeidssituasjon.VERNEPLIKTIG,
+                        ),
+                    uriktigeOpplysninger =
+                        SporsmalSvar(
+                            sporsmaltekst = "Hvilke opplysninger er uriktige?",
+                            svar = listOf(UriktigeOpplysning.PERIODE),
+                        ),
+                )
+
+            val konvertertStatus: SykmeldingSporsmalSvarDto =
+                sykmeldingStatusDtoKonverterer.konverterSykmeldingSporsmalSvar(brukerSvar)
+            konvertertStatus.run {
+                erOpplysningeneRiktige.run {
+                    svar shouldBe JaEllerNei.JA
+                    sporsmaltekst shouldBe "Er opplysningene riktige?"
+                }
+                arbeidssituasjon.run {
+                    svar shouldBe ArbeidssituasjonDTO.VERNEPLIKTIG
+                    sporsmaltekst shouldBe "Hvilken arbeidssituasjon?"
+                }
+                uriktigeOpplysninger.shouldNotBeNull().run {
+                    sporsmaltekst shouldBe "Hvilke opplysninger er uriktige?"
+                    svar shouldBe listOf(UriktigeOpplysningerType.PERIODE)
+                }
+                arbeidsgiverOrgnummer.shouldBeNull()
+                riktigNarmesteLeder.shouldBeNull()
+                harBruktEgenmeldingsdager.shouldBeNull()
+                egenmeldingsdager.shouldBeNull()
+                sykFoerSykmeldingen.shouldBeNull()
+                harBruktEgenmelding.shouldBeNull()
+                egenmeldingsperioder.shouldBeNull()
+                harForsikring.shouldBeNull()
+                arbeidsledig.shouldBeNull()
+                fisker.shouldBeNull()
+            }
+        }
+
+        @Test
+        fun `Vernepliktig med nei svar`() {
+            val brukerSvar =
+                VernepliktigBrukerSvar(
+                    erOpplysningeneRiktige = lagSporsmalSvar(false),
+                    arbeidssituasjon = lagSporsmalSvar(Arbeidssituasjon.VERNEPLIKTIG),
+                    uriktigeOpplysninger = null,
+                )
+
+            val konvertertStatus: SykmeldingSporsmalSvarDto =
+                sykmeldingStatusDtoKonverterer.konverterSykmeldingSporsmalSvar(brukerSvar)
+            konvertertStatus.run {
+                erOpplysningeneRiktige.svar shouldBe JaEllerNei.NEI
+                arbeidssituasjon.svar shouldBe ArbeidssituasjonDTO.VERNEPLIKTIG
                 uriktigeOpplysninger.shouldBeNull()
                 arbeidsgiverOrgnummer.shouldBeNull()
                 riktigNarmesteLeder.shouldBeNull()

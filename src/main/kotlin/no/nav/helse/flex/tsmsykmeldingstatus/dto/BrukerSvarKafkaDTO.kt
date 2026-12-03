@@ -44,6 +44,7 @@ enum class ArbeidssituasjonKafkaDTO {
     FISKER,
     JORDBRUKER,
     ARBEIDSLEDIG,
+    VERNEPLIKTIG,
     ANNET,
 }
 
