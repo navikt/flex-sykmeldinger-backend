@@ -14,6 +14,7 @@ import no.nav.helse.flex.sykmelding.SykmeldingKafkaMessage
 import no.nav.helse.flex.sykmelding.SykmeldingLeser
 import no.nav.helse.flex.sykmelding.tsm.NorskSykmeldingGrunnlag
 import org.springframework.beans.factory.annotation.Value
+import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.*
 import java.net.URI
@@ -157,7 +158,7 @@ class SykmeldingTexasController(
             )
 
         if (fnrRequest.fnr.length != 11 || !fnrRequest.fnr.all(Char::isDigit)) {
-            return ResponseEntity.badRequest().build()
+            throw FeilIdentException()
         }
 
         val identer = identService.hentFolkeregisterIdenterMedHistorikkForFnr(fnrRequest.fnr)
@@ -213,3 +214,11 @@ data class FlexInternalResponse(
 data class KSGSykmeldingerResponse(
     val sykmeldinger: List<KSGSykmeldingResponse>,
 )
+
+class FeilIdentException :
+    AbstractApiError(
+        message = "Forventer ident med 11 siffer",
+        httpStatus = HttpStatus.BAD_REQUEST,
+        reason = "UGYLDIG_FNR",
+        loglevel = LogLevel.WARN,
+    )

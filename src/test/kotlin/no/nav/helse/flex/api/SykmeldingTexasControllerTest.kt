@@ -746,12 +746,17 @@ class SykmeldingTexasControllerTest : FakesTestOppsett() {
 
         @Test
         fun `returnerer 400 når fnr er ugyldig`() {
-            sjekkStatus(
-                url = url,
-                token = "gyldig-token-ksg-gruppe",
-                content = FnrRequest("ikke-funnet"),
-                expectedStatus = HttpStatus.BAD_REQUEST,
-            )
+            mockMvc
+                .perform(
+                    MockMvcRequestBuilders
+                        .post(url)
+                        .authorizationHeader("gyldig-token-ksg-gruppe")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(FnrRequest("ikke-funnet").serialisertTilString()),
+                ).andExpect(MockMvcResultMatchers.status().isBadRequest)
+                .andExpect(MockMvcResultMatchers.jsonPath("$.reason").value("UGYLDIG_FNR"))
+
+            auditLogProducer.hentAuditEntries().size shouldBe 0
         }
 
         @Test
