@@ -10,7 +10,7 @@ import java.time.OffsetDateTime
 data class KSGSykmeldingResponse(
     val sykmeldingId: String,
     val fnr: String,
-    val type: SykmeldingType,
+    val type: KSGSykmeldingTypeDTO,
     val tiltak: KSGTiltakDTO?,
     val aktivitet: List<SykmeldingsperiodeDTO>,
     val sykmelder: KSGSykmelderDTO?,
@@ -39,14 +39,14 @@ data class KSGSykmeldingResponse(
             return KSGSykmeldingResponse(
                 sykmeldingId = sykmeldingId,
                 fnr = fnr,
-                type = type,
+                type = KSGSykmeldingTypeDTO.fra(type),
                 tiltak = tiltak,
                 aktivitet = sykmeldingDto.sykmeldingsperioder,
                 sykmelder =
                     sykmelder?.let {
                         KSGSykmelderDTO(
                             hpr = it.ids.firstOrNull { personId -> personId.type == PersonIdType.HPR }?.id,
-                            helsepersonellKategori = it.helsepersonellKategori,
+                            helsepersonellKategori = KSGHelsepersonellKategoriDTO.fra(it.helsepersonellKategori),
                         )
                     },
                 utdypendeOpplysninger = sykmeldingDto.utdypendeOpplysninger,
@@ -82,8 +82,74 @@ data class KSGTiltakDTO(
 
 data class KSGSykmelderDTO(
     val hpr: String?,
-    val helsepersonellKategori: HelsepersonellKategori,
+    val helsepersonellKategori: KSGHelsepersonellKategoriDTO,
 )
+
+enum class KSGSykmeldingTypeDTO {
+    XML,
+    PAPIR,
+    UTENLANDSK,
+    DIGITAL,
+    ;
+
+    companion object {
+        fun fra(type: SykmeldingType): KSGSykmeldingTypeDTO =
+            when (type) {
+                SykmeldingType.XML -> XML
+                SykmeldingType.PAPIR -> PAPIR
+                SykmeldingType.UTENLANDSK -> UTENLANDSK
+                SykmeldingType.DIGITAL -> DIGITAL
+            }
+    }
+}
+
+enum class KSGHelsepersonellKategoriDTO {
+    HELSESEKRETAR,
+    KIROPRAKTOR,
+    LEGE,
+    MANUELLTERAPEUT,
+    TANNLEGE,
+    FYSIOTERAPEUT,
+    SYKEPLEIER,
+    HJELPEPLEIER,
+    HELSEFAGARBEIDER,
+    USPESIFISERT,
+    JORDMOR,
+    AUDIOGRAF,
+    NAPRAPAT,
+    AMBULANSEARBEIDER,
+    PSYKOLOG,
+    FOTTERAPEUT,
+    TANNHELSESEKRETAR,
+    UGYLDIG,
+    IKKE_OPPGITT,
+    ;
+
+    companion object {
+        fun fra(kategori: HelsepersonellKategori): KSGHelsepersonellKategoriDTO =
+            when (kategori) {
+                HelsepersonellKategori.HELSESEKRETAR -> HELSESEKRETAR
+                HelsepersonellKategori.KIROPRAKTOR -> KIROPRAKTOR
+                HelsepersonellKategori.LEGE -> LEGE
+                HelsepersonellKategori.MANUELLTERAPEUT -> MANUELLTERAPEUT
+                HelsepersonellKategori.TANNLEGE -> TANNLEGE
+                HelsepersonellKategori.FYSIOTERAPEUT -> FYSIOTERAPEUT
+                HelsepersonellKategori.SYKEPLEIER -> SYKEPLEIER
+                HelsepersonellKategori.HJELPEPLEIER -> HJELPEPLEIER
+                HelsepersonellKategori.HELSEFAGARBEIDER -> HELSEFAGARBEIDER
+                HelsepersonellKategori.USPESIFISERT -> USPESIFISERT
+                HelsepersonellKategori.JORDMOR -> JORDMOR
+                HelsepersonellKategori.AUDIOGRAF -> AUDIOGRAF
+                HelsepersonellKategori.NAPRAPAT -> NAPRAPAT
+                HelsepersonellKategori.AMBULANSEARBEIDER -> AMBULANSEARBEIDER
+                HelsepersonellKategori.PSYKOLOG -> PSYKOLOG
+                HelsepersonellKategori.FOTTERAPEUT -> FOTTERAPEUT
+                HelsepersonellKategori.TANNHELSESEKRETAR -> TANNHELSESEKRETAR
+                HelsepersonellKategori.UGYLDIG -> UGYLDIG
+                HelsepersonellKategori.IKKE_OPPGITT -> IKKE_OPPGITT
+            }
+    }
+}
 
 data class KSGMedisinskVurderingDTO(
     val hovedDiagnose: DiagnoseDTO?,

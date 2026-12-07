@@ -4,6 +4,8 @@ import io.kotest.matchers.collections.shouldContain
 import io.kotest.matchers.shouldBe
 import no.nav.helse.flex.api.dto.ArbeidssituasjonDTO
 import no.nav.helse.flex.api.dto.FlexInternalSykmeldingDto
+import no.nav.helse.flex.api.dto.KSGHelsepersonellKategoriDTO
+import no.nav.helse.flex.api.dto.KSGSykmeldingTypeDTO
 import no.nav.helse.flex.api.dto.MedisinskArsakTypeDTO
 import no.nav.helse.flex.api.dto.MerknadtypeDTO
 import no.nav.helse.flex.api.dto.PeriodetypeDTO
@@ -551,9 +553,9 @@ class SykmeldingTexasControllerTest : FakesTestOppsett() {
 
             respons.sykmeldingId shouldBe "1"
             respons.fnr shouldBe fnr
-            respons.type shouldBe SykmeldingType.XML
+            respons.type shouldBe KSGSykmeldingTypeDTO.XML
             respons.sykmelder?.hpr shouldBe "1234567"
-            respons.sykmelder?.helsepersonellKategori shouldBe HelsepersonellKategori.LEGE
+            respons.sykmelder?.helsepersonellKategori shouldBe KSGHelsepersonellKategoriDTO.LEGE
             respons.tiltak?.tiltakArbeidsplassen shouldBe "Dette er et tiltak"
             respons.tiltak?.tiltakNAV shouldBe "Behov for tilrettelegging"
             respons.tiltak?.andreTiltak shouldBe "Redusert arbeidstid"
@@ -575,8 +577,11 @@ class SykmeldingTexasControllerTest : FakesTestOppsett() {
             respons.arbeidssituasjon shouldBe ArbeidssituasjonDTO.ARBEIDSTAKER
             respons.utdypendeOpplysninger.isNotEmpty() shouldBe true
             respons.medisinskVurdering?.skjermetForPasient shouldBe false
-            objectMapper.readTree(responsJson).at("/sykmeldinger/0").has("hendelser") shouldBe false
-            objectMapper.readTree(responsJson).at("/sykmeldinger/0").has("sykmelding") shouldBe false
+            val sykmeldingJson = objectMapper.readTree(responsJson).at("/sykmeldinger/0")
+            sykmeldingJson.at("/type").asString() shouldBe "XML"
+            sykmeldingJson.at("/sykmelder/helsepersonellKategori").asString() shouldBe "LEGE"
+            sykmeldingJson.has("hendelser") shouldBe false
+            sykmeldingJson.has("sykmelding") shouldBe false
         }
 
         @Test
@@ -670,7 +675,7 @@ class SykmeldingTexasControllerTest : FakesTestOppsett() {
                             .readValue<KSGSykmeldingerResponse>(hentKSGSykmeldinger())
                             .sykmeldinger
                             .single { it.sykmeldingId == sykmeldingGrunnlag.id }
-                    respons.type shouldBe sykmeldingGrunnlag.type
+                    respons.type.name shouldBe sykmeldingGrunnlag.type.name
                     if (sykmeldingGrunnlag.type == SykmeldingType.UTENLANDSK) {
                         respons.sykmelder shouldBe null
                         respons.tiltak shouldBe null
