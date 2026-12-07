@@ -345,6 +345,25 @@ data class SendSykmeldingRequestDTO(
                         },
                 )
             }
+
+            Arbeidssituasjon.VERNEPLIKTIG -> {
+                VernepliktigBrukerSvar(
+                    arbeidssituasjon = arbeidssituasjon,
+                    erOpplysningeneRiktige =
+                        SporsmalSvar(
+                            erOpplysningeneRiktige.sporsmaltekst,
+                            erOpplysningeneRiktige.svar.tilBoolean(),
+                        ),
+                    uriktigeOpplysninger =
+                        uriktigeOpplysninger?.let {
+                            SporsmalSvar(
+                                it.sporsmaltekst,
+                                it.svar.tilUriktigeOpplysningerListe(),
+                            )
+                        },
+                )
+            }
+
             Arbeidssituasjon.ANNET -> {
                 AnnetArbeidssituasjonBrukerSvar(
                     arbeidssituasjon = arbeidssituasjon,
