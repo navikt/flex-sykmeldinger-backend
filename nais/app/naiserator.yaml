@@ -41,7 +41,7 @@ spec:
       claims:
         groups:
         - id: {{flex_group_id}}
-        - id: {{speil_lesetilgang_group_id}}
+        - id: {{ksg_lesetilgang_group_id}}
   kafka:
     pool: {{kafkaPool}}
   tokenx:
@@ -69,6 +69,8 @@ spec:
             roles:
               - "role-sykepengesoknad-backend"
         - application: flex-internal-frontend
+        - application: ksg-saksbehandling-backend
+          namespace: sykepenger-ksg
   observability:
     autoInstrumentation:
       enabled: true
