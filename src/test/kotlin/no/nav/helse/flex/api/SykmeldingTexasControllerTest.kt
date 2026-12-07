@@ -16,6 +16,8 @@ import no.nav.helse.flex.sykmelding.tsm.ArbeidsrelatertArsak
 import no.nav.helse.flex.sykmelding.tsm.ArbeidsrelatertArsakType
 import no.nav.helse.flex.sykmelding.tsm.PapirSykmeldingGrunnlag
 import no.nav.helse.flex.sykmelding.tsm.RuleType
+import no.nav.helse.flex.sykmelding.tsm.SporsmalSvar
+import no.nav.helse.flex.sykmelding.tsm.SvarRestriksjon
 import no.nav.helse.flex.sykmelding.tsm.SykmeldingGrunnlag
 import no.nav.helse.flex.sykmelding.tsm.SykmeldingType
 import no.nav.helse.flex.sykmelding.tsm.values.HelsepersonellKategori
@@ -582,6 +584,52 @@ class SykmeldingTexasControllerTest : FakesTestOppsett() {
             sykmeldingJson.at("/sykmelder/helsepersonellKategori").asString() shouldBe "LEGE"
             sykmeldingJson.has("hendelser") shouldBe false
             sykmeldingJson.has("sykmelding") shouldBe false
+        }
+
+        @Test
+        fun `fjerner svar som er skjermet for Nav`() {
+            val grunnlag =
+                lagXMLSykmeldingGrunnlag(pasient = lagPasient(fnr = fnr)).copy(
+                    utdypendeOpplysninger =
+                        mapOf(
+                            "blandetGruppe" to
+                                mapOf(
+                                    "skjermetSvar" to
+                                        SporsmalSvar(
+                                            sporsmal = "Skjermet spørsmål",
+                                            svar = "Skjermet svar",
+                                            restriksjoner = listOf(SvarRestriksjon.SKJERMET_FOR_NAV),
+                                        ),
+                                    "synligSvar" to
+                                        SporsmalSvar(
+                                            sporsmal = "Synlig spørsmål",
+                                            svar = "Synlig svar",
+                                            restriksjoner = emptyList(),
+                                        ),
+                                ),
+                            "skjermetGruppe" to
+                                mapOf(
+                                    "skjermetSvar" to
+                                        SporsmalSvar(
+                                            sporsmal = "Skjermet spørsmål",
+                                            svar = "Skjermet svar",
+                                            restriksjoner = listOf(SvarRestriksjon.SKJERMET_FOR_NAV),
+                                        ),
+                                ),
+                        ),
+                )
+            sykmeldingRepository.save(lagSykmelding(sykmeldingGrunnlag = grunnlag))
+
+            val utdypendeOpplysninger =
+                objectMapper
+                    .readValue<KSGSykmeldingerResponse>(hentKSGSykmeldinger())
+                    .sykmeldinger
+                    .single()
+                    .utdypendeOpplysninger
+
+            utdypendeOpplysninger["blandetGruppe"]?.containsKey("skjermetSvar") shouldBe false
+            utdypendeOpplysninger["blandetGruppe"]?.containsKey("synligSvar") shouldBe true
+            utdypendeOpplysninger.containsKey("skjermetGruppe") shouldBe false
         }
 
         @Test

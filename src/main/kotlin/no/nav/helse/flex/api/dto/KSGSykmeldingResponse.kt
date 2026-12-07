@@ -49,7 +49,13 @@ data class KSGSykmeldingResponse(
                             helsepersonellKategori = KSGHelsepersonellKategoriDTO.fra(it.helsepersonellKategori),
                         )
                     },
-                utdypendeOpplysninger = sykmeldingDto.utdypendeOpplysninger,
+                utdypendeOpplysninger =
+                    sykmeldingDto.utdypendeOpplysninger
+                        .mapValues { (_, utdypendeOpplysninger) ->
+                            utdypendeOpplysninger.filterValues { svar ->
+                                SvarRestriksjonDTO.SKJERMET_FOR_NAV !in svar.restriksjoner
+                            }
+                        }.filterValues { it.isNotEmpty() },
                 medisinskVurdering =
                     sykmeldingDto.medisinskVurdering?.let {
                         KSGMedisinskVurderingDTO(
