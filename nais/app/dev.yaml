@@ -15,6 +15,7 @@ external-host:
   - ereg-services-q2.dev-fss-pub.nais.io
   - flex-unleash-api.nav.cloud.nais.io
 flex_group_id: "34094735-b8f7-4bef-9136-47de2307541a" #0000-GA-TEMA_SYK
+ksg_lesetilgang_group_id: "0966f1e1-1e0b-43b8-b5f8-62c69e25b921" # ksg-saksbehandling
 env:
   SPRING_PROFILES_ACTIVE: default,testdatareset
   PDL_BASE_URL: https://pdl-api.dev-fss-pub.nais.io
@@ -31,4 +32,5 @@ env:
   SYKEPENGESOKNAD_BACKEND_URL: http://sykepengesoknad-backend
   SYKEPENGESOKNAD_BACKEND_TOKENX_CLIENT_ID: dev-gcp:flex:sykepengesoknad-backend
   FLEX_GROUP_ID: "34094735-b8f7-4bef-9136-47de2307541a" #0000-GA-TEMA_SYK
+  KSG_LESETILGANG_GROUP_ID: "0966f1e1-1e0b-43b8-b5f8-62c69e25b921" # ksg-saksbehandling
   MAX_DB_CONNECTIONS: 5

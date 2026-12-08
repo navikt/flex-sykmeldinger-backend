@@ -20,6 +20,7 @@ db_flags:
   pgaudit.log_parameter: "on"
   pgaudit.log_relation: "on"
 flex_group_id: "5206a646-a99e-4cd5-90e4-758cf7948cc8"
+ksg_lesetilgang_group_id: "7b2896e5-417f-4b9f-ad92-6d096bd228be" # KSG-saksbehandlere
 env:
   SPRING_PROFILES_ACTIVE: default
   PDL_BASE_URL: https://pdl-api.prod-fss-pub.nais.io
@@ -35,4 +36,5 @@ env:
   SYKEPENGESOKNAD_BACKEND_URL: http://sykepengesoknad-backend
   SYKEPENGESOKNAD_BACKEND_TOKENX_CLIENT_ID: prod-gcp:flex:sykepengesoknad-backend
   FLEX_GROUP_ID: "5206a646-a99e-4cd5-90e4-758cf7948cc8"
+  KSG_LESETILGANG_GROUP_ID: "7b2896e5-417f-4b9f-ad92-6d096bd228be"
   MAX_DB_CONNECTIONS: 50
