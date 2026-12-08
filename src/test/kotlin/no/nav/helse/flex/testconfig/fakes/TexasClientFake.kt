@@ -6,6 +6,7 @@ import no.nav.helse.flex.gateways.texas.TexasResponse
 
 class TexasClientFake(
     private val flexGroupId: String,
+    private val ksgLesetilgangGruppe: String,
 ) : TexasClient {
     override fun introspect(
         identityProvider: String,
@@ -36,6 +37,21 @@ class TexasClientFake(
                     active = true,
                     groups = listOf(flexGroupId),
                     NAVident = "A123456",
+                )
+            }
+
+            "gyldig-token-ksg-gruppe" -> {
+                TexasResponse(
+                    active = true,
+                    groups = listOf(ksgLesetilgangGruppe),
+                    NAVident = "A123456",
+                )
+            }
+
+            "gyldig-token-ksg-gruppe-uten-navident" -> {
+                TexasResponse(
+                    active = true,
+                    groups = listOf(ksgLesetilgangGruppe),
                 )
             }
 

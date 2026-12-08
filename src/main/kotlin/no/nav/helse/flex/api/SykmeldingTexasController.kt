@@ -2,6 +2,7 @@ package no.nav.helse.flex.api
 
 import jakarta.servlet.http.HttpServletRequest
 import no.nav.helse.flex.api.dto.FlexInternalSykmeldingDto
+import no.nav.helse.flex.api.dto.KSGSykmeldingResponse
 import no.nav.helse.flex.config.IdentService
 import no.nav.helse.flex.config.Roles
 import no.nav.helse.flex.config.TokenValideringService
@@ -11,6 +12,8 @@ import no.nav.helse.flex.domain.EventType
 import no.nav.helse.flex.gateways.AuditLogProducer
 import no.nav.helse.flex.sykmelding.SykmeldingKafkaMessage
 import no.nav.helse.flex.sykmelding.SykmeldingLeser
+import no.nav.helse.flex.sykmelding.tsm.NorskSykmeldingGrunnlag
+import org.springframework.beans.factory.annotation.Value
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.*
 import java.net.URI
@@ -26,6 +29,8 @@ class SykmeldingTexasController(
     private val auditLogProducer: AuditLogProducer,
     private val sykmeldingKafkaMessageKonverterer: SykmeldingKafkaMessageKonverterer,
     private val sykmeldingOptInService: SykmeldingOptInService,
+    @param:Value($$"${ksg.lesetilgang.group.id}")
+    private val ksgLesetilgangGruppe: String,
 ) {
     @PostMapping(value = ["/api/v1/sykmeldinger/kafka"])
     @ResponseBody
@@ -137,6 +142,55 @@ class SykmeldingTexasController(
             ),
         )
     }
+
+    @PostMapping(value = ["/api/v1/ksg/sykmeldinger"])
+    @ResponseBody
+    fun hentSykmeldingerForKSG(
+        @RequestBody fnrRequest: FnrRequest,
+        request: HttpServletRequest,
+    ): ResponseEntity<KSGSykmeldingerResponse> {
+        val navIdent =
+            tokenValideringService.validerGruppeOgHentNavIdent(
+                token = request.getToken(),
+                identityProvider = "entra_id",
+                gruppe = ksgLesetilgangGruppe,
+            )
+
+        if (fnrRequest.fnr.length != 11 || !fnrRequest.fnr.all(Char::isDigit)) {
+            return ResponseEntity.badRequest().build()
+        }
+
+        val identer = identService.hentFolkeregisterIdenterMedHistorikkForFnr(fnrRequest.fnr)
+        val sykmeldinger = sykmeldingLeser.hentAlleSykmeldinger(identer)
+
+        auditLogProducer.lagAuditLog(
+            AuditEntry(
+                appNavn = "flex-sykmeldinger-backend",
+                utførtAv = navIdent,
+                oppslagPå = fnrRequest.fnr,
+                eventType = EventType.READ,
+                forespørselTillatt = true,
+                oppslagUtførtTid = Instant.now(),
+                beskrivelse = "Henter sykmeldinger for KSG",
+                requestUrl = URI.create(request.requestURL.toString()),
+                requestMethod = "POST",
+            ),
+        )
+
+        return ResponseEntity.ok(
+            KSGSykmeldingerResponse(
+                sykmeldinger.map {
+                    KSGSykmeldingResponse.fra(
+                        sykmeldingDto = sykmeldingDtoKonverterer.konverter(it),
+                        sykmeldingId = it.sykmeldingId,
+                        fnr = it.pasientFnr,
+                        type = it.sykmeldingGrunnlag.type,
+                        sykmelder = (it.sykmeldingGrunnlag as? NorskSykmeldingGrunnlag)?.sykmelder,
+                    )
+                },
+            ),
+        )
+    }
 }
 
 data class SykmeldingKafkaMessageResponse(
@@ -154,4 +208,8 @@ data class FnrRequest(
 
 data class FlexInternalResponse(
     val sykmeldinger: List<FlexInternalSykmeldingDto>,
+)
+
+data class KSGSykmeldingerResponse(
+    val sykmeldinger: List<KSGSykmeldingResponse>,
 )

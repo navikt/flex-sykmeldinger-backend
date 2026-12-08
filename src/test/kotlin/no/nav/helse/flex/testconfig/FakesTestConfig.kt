@@ -69,7 +69,8 @@ class FakesTestConfig {
     @Bean
     fun texasClient(
         @Value($$"${flex.group.id}") flexGroupId: String,
-    ): TexasClientFake = TexasClientFake(flexGroupId)
+        @Value($$"${ksg.lesetilgang.group.id}") ksgLesetilgangGruppe: String,
+    ): TexasClientFake = TexasClientFake(flexGroupId, ksgLesetilgangGruppe)
 
     @Bean
     fun outboxServiceImpl(
