@@ -23,12 +23,12 @@ class TokenValideringService(
         validerTokenOgRolleOgHentRespons(token, identityProvider, forventedeRoller)
     }
 
-    fun validerSaksbehandler(
+    fun validerTilgangForAnsatt(
         token: String?,
         identityProvider: String,
         forventetScope: Scopes,
         gruppe: String = flexGruppe,
-    ): ValidertSaksbehandler {
+    ): ValidertAnsatt {
         val gyldigToken = token ?: throw Uautorisert("Ugyldig token")
         val respons = validerTokenOgHentRespons(gyldigToken, identityProvider)
 
@@ -46,7 +46,7 @@ class TokenValideringService(
         }
         val navIdent = respons.NAVident?.takeIf { it.isNotBlank() } ?: throw Uautorisert("Ugyldig token")
 
-        return ValidertSaksbehandler(
+        return ValidertAnsatt(
             token = gyldigToken,
             navIdent = navIdent,
         )
@@ -102,7 +102,7 @@ class TokenValideringService(
     }
 }
 
-data class ValidertSaksbehandler(
+data class ValidertAnsatt(
     val token: String,
     val navIdent: String,
 )
