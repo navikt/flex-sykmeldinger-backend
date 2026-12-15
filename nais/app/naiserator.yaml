@@ -71,6 +71,9 @@ spec:
             roles:
               - "role-sykepengesoknad-backend"
         - application: flex-internal-frontend
+          permissions:
+            scopes:
+              - "flex-internal"
         - application: ksg-saksbehandling-backend
           namespace: sykepenger-ksg
           permissions:

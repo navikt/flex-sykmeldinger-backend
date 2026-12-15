@@ -23,18 +23,6 @@ class TokenValideringService(
         validerTokenOgRolleOgHentRespons(token, identityProvider, forventedeRoller)
     }
 
-    fun validerGruppeOgHentNavIdent(
-        token: String?,
-        identityProvider: String,
-        gruppe: String = flexGruppe,
-    ): String {
-        val respons = validerTokenOgHentRespons(token, identityProvider)
-        if (!respons.groups.contains(gruppe)) {
-            throw IngenTilgang("Token mangler påkrevd gruppe")
-        }
-        return respons.NAVident ?: throw Uautorisert("Ugyldig token")
-    }
-
     fun validerTilgangForAnsatt(
         token: String?,
         identityProvider: String,
@@ -129,6 +117,7 @@ enum class Roles(
 enum class Scopes(
     val value: String,
 ) {
+    SCOPE_FLEX_INTERNAL("flex-internal"),
     SCOPE_KSG_SYKMELDINGER("ksg-sykmeldinger"),
 }
 

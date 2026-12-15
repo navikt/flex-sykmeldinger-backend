@@ -29,7 +29,7 @@ class TexasClientFake(
                 TexasResponse(
                     active = true,
                     groups = emptyList(),
-                    scp = "defaultaccess ${Scopes.SCOPE_KSG_SYKMELDINGER.value}",
+                    scp = "defaultaccess ${Scopes.SCOPE_FLEX_INTERNAL.value} ${Scopes.SCOPE_KSG_SYKMELDINGER.value}",
                 )
             }
 
@@ -46,6 +46,7 @@ class TexasClientFake(
                     active = true,
                     groups = listOf(flexGroupId),
                     NAVident = "A123456",
+                    scp = "defaultaccess ${Scopes.SCOPE_FLEX_INTERNAL.value}",
                 )
             }
 
@@ -71,7 +72,7 @@ class TexasClientFake(
                     active = true,
                     groups = listOf("annen-gruppe"),
                     NAVident = "A123456",
-                    scp = "defaultaccess ${Scopes.SCOPE_KSG_SYKMELDINGER.value}",
+                    scp = "defaultaccess ${Scopes.SCOPE_FLEX_INTERNAL.value} ${Scopes.SCOPE_KSG_SYKMELDINGER.value}",
                 )
             }
 
@@ -79,6 +80,15 @@ class TexasClientFake(
                 TexasResponse(
                     active = true,
                     groups = listOf(ksgLesetilgangGruppe),
+                    NAVident = "A123456",
+                    scp = "defaultaccess",
+                )
+            }
+
+            "gyldig-token-flex-uten-scope" -> {
+                TexasResponse(
+                    active = true,
+                    groups = listOf(flexGroupId),
                     NAVident = "A123456",
                     scp = "defaultaccess",
                 )
@@ -111,12 +121,40 @@ class TexasClientFake(
                 )
             }
 
+            "gyldig-token-flex-delstreng-scope" -> {
+                TexasResponse(
+                    active = true,
+                    groups = listOf(flexGroupId),
+                    NAVident = "A123456",
+                    scp = "defaultaccess ${Scopes.SCOPE_FLEX_INTERNAL.value}-ekstra",
+                )
+            }
+
+            "gyldig-token-flex-feil-scope" -> {
+                TexasResponse(
+                    active = true,
+                    groups = listOf(flexGroupId),
+                    NAVident = "A123456",
+                    scp = "defaultaccess annet-scope",
+                )
+            }
+
             "gyldig-token-ksg-gruppe-app" -> {
                 TexasResponse(
                     active = true,
                     groups = listOf(ksgLesetilgangGruppe),
                     NAVident = "A123456",
                     scp = "defaultaccess ${Scopes.SCOPE_KSG_SYKMELDINGER.value}",
+                    idtyp = "app",
+                )
+            }
+
+            "gyldig-token-flex-gruppe-app" -> {
+                TexasResponse(
+                    active = true,
+                    groups = listOf(flexGroupId),
+                    NAVident = "A123456",
+                    scp = "defaultaccess ${Scopes.SCOPE_FLEX_INTERNAL.value}",
                     idtyp = "app",
                 )
             }

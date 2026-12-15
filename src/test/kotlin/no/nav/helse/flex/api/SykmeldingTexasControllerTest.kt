@@ -249,6 +249,10 @@ class SykmeldingTexasControllerTest : FakesTestOppsett() {
         fun tilgangskontroll() =
             listOf(
                 Triple("gyldig-token-flex-gruppe", HttpStatus.OK, "godtar riktig gruppe"),
+                Triple("gyldig-token-flex-uten-scope", HttpStatus.FORBIDDEN, "avviser token uten påkrevd scope"),
+                Triple("gyldig-token-flex-delstreng-scope", HttpStatus.FORBIDDEN, "avviser delstreng-match på scope"),
+                Triple("gyldig-token-flex-feil-scope", HttpStatus.FORBIDDEN, "avviser feil scope selv med flex-gruppe"),
+                Triple("gyldig-token-flex-gruppe-app", HttpStatus.FORBIDDEN, "avviser applikasjonstoken"),
                 Triple("gyldig-token-uten-gruppe", HttpStatus.FORBIDDEN, "avviser token uten gruppe"),
                 Triple("gyldig-token-annen-gruppe", HttpStatus.FORBIDDEN, "avviser token med annen gruppe"),
                 Triple("gyldig-token-role-sykepengesoknad-backend", HttpStatus.FORBIDDEN, "avviser sykepengesoknad-backend-rolle"),
@@ -340,6 +344,10 @@ class SykmeldingTexasControllerTest : FakesTestOppsett() {
             sykmeldingRepository.save(lagSykmelding(sykmeldingGrunnlag = lagSykmeldingGrunnlag(pasient = lagPasient(fnr = fnr))))
             return listOf(
                 Triple("gyldig-token-flex-gruppe", HttpStatus.OK, "godtar riktig gruppe"),
+                Triple("gyldig-token-flex-uten-scope", HttpStatus.FORBIDDEN, "avviser token uten påkrevd scope"),
+                Triple("gyldig-token-flex-delstreng-scope", HttpStatus.FORBIDDEN, "avviser delstreng-match på scope"),
+                Triple("gyldig-token-flex-feil-scope", HttpStatus.FORBIDDEN, "avviser feil scope selv med flex-gruppe"),
+                Triple("gyldig-token-flex-gruppe-app", HttpStatus.FORBIDDEN, "avviser applikasjonstoken"),
                 Triple("gyldig-token-uten-gruppe", HttpStatus.FORBIDDEN, "avviser token uten gruppe"),
                 Triple("gyldig-token-annen-gruppe", HttpStatus.FORBIDDEN, "avviser token med annen gruppe"),
                 Triple("gyldig-token-role-sykepengesoknad-backend", HttpStatus.FORBIDDEN, "avviser sykepengesoknad-backend-rolle"),
