@@ -5,12 +5,7 @@ import com.github.navikt.tbd_libs.populasjonstilgang.api.TilgangskontrollResulta
 import jakarta.servlet.http.HttpServletRequest
 import jakarta.servlet.http.HttpServletResponse
 import no.nav.helse.flex.api.dto.KSGSykmeldingResponse
-import no.nav.helse.flex.config.IdentService
-import no.nav.helse.flex.config.IngenTilgang
-import no.nav.helse.flex.config.Scopes
-import no.nav.helse.flex.config.TokenValideringService
-import no.nav.helse.flex.config.ValidertSaksbehandler
-import no.nav.helse.flex.config.getToken
+import no.nav.helse.flex.config.*
 import no.nav.helse.flex.domain.AuditEntry
 import no.nav.helse.flex.domain.EventType
 import no.nav.helse.flex.gateways.AuditLogProducer
@@ -58,7 +53,7 @@ class KsgSykmeldingController(
         }
 
         val saksbehandler =
-            tokenValideringService.validerSaksbehandler(
+            tokenValideringService.validerTilgangForAnsatt(
                 token = request.getToken(),
                 identityProvider = "entra_id",
                 forventetScope = Scopes.SCOPE_KSG_SYKMELDINGER,
@@ -108,7 +103,7 @@ class KsgSykmeldingController(
         }
 
     private fun kontrollerTilgang(
-        saksbehandler: ValidertSaksbehandler,
+        saksbehandler: ValidertAnsatt,
         fnr: String,
         request: HttpServletRequest,
     ) {
