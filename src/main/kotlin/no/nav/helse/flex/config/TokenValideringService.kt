@@ -12,7 +12,6 @@ class TokenValideringService(
     private val texasClient: TexasClient,
     @param:Value($$"${flex.group.id}")
     private val flexGruppe: String,
-    private val environmentToggles: EnvironmentToggles,
 ) {
     private val log = logger()
 
@@ -31,9 +30,38 @@ class TokenValideringService(
     ): String {
         val respons = validerTokenOgHentRespons(token, identityProvider)
         if (!respons.groups.contains(gruppe)) {
-            throw IngenTilgang("Ingen av gruppene ${respons.groups} inneholder forventet gruppe $gruppe")
+            throw IngenTilgang("Token mangler påkrevd gruppe")
         }
-        return respons.NAVident ?: throw Uautorisert("Fant ikke NAVident i token")
+        return respons.NAVident ?: throw Uautorisert("Ugyldig token")
+    }
+
+    fun validerSaksbehandler(
+        token: String?,
+        identityProvider: String,
+        forventetScope: Scopes,
+        gruppe: String = flexGruppe,
+    ): ValidertSaksbehandler {
+        val gyldigToken = token ?: throw Uautorisert("Ugyldig token")
+        val respons = validerTokenOgHentRespons(gyldigToken, identityProvider)
+
+        if (respons.idtyp == "app") {
+            throw IngenTilgang("Applikasjonstoken er ikke tillatt")
+        }
+
+        val scopes = respons.scp.orEmpty().split(" ")
+        if (forventetScope.value !in scopes) {
+            throw IngenTilgang("Token mangler påkrevd scope")
+        }
+
+        if (!respons.groups.contains(gruppe)) {
+            throw IngenTilgang("Token mangler påkrevd gruppe")
+        }
+        val navIdent = respons.NAVident?.takeIf { it.isNotBlank() } ?: throw Uautorisert("Ugyldig token")
+
+        return ValidertSaksbehandler(
+            token = gyldigToken,
+            navIdent = navIdent,
+        )
     }
 
     private fun validerTokenOgRolleOgHentRespons(
@@ -49,7 +77,7 @@ class TokenValideringService(
                 .any { it in forventedeRoller }
 
         if (!harRolleMedTilgang) {
-            throw IngenTilgang("Ingen av rollene ${respons.roles} er forventet ${forventedeRoller.joinToString()}")
+            throw IngenTilgang("Token mangler påkrevd rolle")
         }
 
         return respons
@@ -60,7 +88,7 @@ class TokenValideringService(
         identityProvider: String,
     ): TexasResponse {
         if (token == null) {
-            throw Uautorisert("Fant ikke token i request")
+            throw Uautorisert("Ugyldig token")
         }
 
         val respons =
@@ -70,8 +98,8 @@ class TokenValideringService(
             )
 
         if (!respons.active) {
-            log.info(respons.error)
-            throw Uautorisert("Ugyldig token, ${respons.error}")
+            log.info("Texas-token er inaktivt")
+            throw Uautorisert("Ugyldig token")
         }
 
         return respons
@@ -80,11 +108,16 @@ class TokenValideringService(
     private fun String.asRolleOrNull(): Roles? {
         val role = Roles.entries.firstOrNull { it.value == this }
         if (role == null) {
-            log.warn("Ukjent rolle i JWT token: $this")
+            log.warn("Ukjent rolle i token")
         }
         return role
     }
 }
+
+data class ValidertSaksbehandler(
+    val token: String,
+    val navIdent: String,
+)
 
 enum class Roles(
     val value: String,
@@ -93,4 +126,15 @@ enum class Roles(
     ROLE_ACCESS_AS_APPLICATION("access_as_application"),
 }
 
-fun HttpServletRequest.getToken(): String? = this.getHeader("Authorization")?.removePrefix("Bearer ")
+enum class Scopes(
+    val value: String,
+) {
+    SCOPE_KSG_SYKMELDINGER("ksg-sykmeldinger"),
+}
+
+fun HttpServletRequest.getToken(): String? =
+    this
+        .getHeader("Authorization")
+        ?.takeIf { it.startsWith("Bearer ") }
+        ?.removePrefix("Bearer ")
+        ?.takeIf { it.isNotBlank() }
