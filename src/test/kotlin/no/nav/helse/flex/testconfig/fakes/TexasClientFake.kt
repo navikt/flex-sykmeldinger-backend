@@ -1,6 +1,7 @@
 package no.nav.helse.flex.testconfig.fakes
 
 import no.nav.helse.flex.config.Roles
+import no.nav.helse.flex.config.Scopes
 import no.nav.helse.flex.gateways.texas.TexasClient
 import no.nav.helse.flex.gateways.texas.TexasResponse
 
@@ -21,13 +22,18 @@ class TexasClientFake(
             }
 
             "gyldig-token-uten-gruppe" -> {
-                TexasResponse(active = true, groups = emptyList())
+                TexasResponse(
+                    active = true,
+                    groups = emptyList(),
+                    scp = "defaultaccess ${Scopes.SCOPE_FLEX_INTERNAL.value}",
+                )
             }
 
             "gyldig-token-role-sykepengesoknad-backend" -> {
                 TexasResponse(
                     true,
                     listOf(Roles.ROLE_SYKEPENGESOKNAD_BACKEND.value),
+                    idtyp = "app",
                 )
             }
 
@@ -36,6 +42,7 @@ class TexasClientFake(
                     active = true,
                     groups = listOf(flexGroupId),
                     NAVident = "A123456",
+                    scp = "defaultaccess ${Scopes.SCOPE_FLEX_INTERNAL.value}",
                 )
             }
 
@@ -44,6 +51,44 @@ class TexasClientFake(
                     active = true,
                     groups = listOf("annen-gruppe"),
                     NAVident = "A123456",
+                    scp = "defaultaccess ${Scopes.SCOPE_FLEX_INTERNAL.value}",
+                )
+            }
+
+            "gyldig-token-flex-uten-scope" -> {
+                TexasResponse(
+                    active = true,
+                    groups = listOf(flexGroupId),
+                    NAVident = "A123456",
+                    scp = "defaultaccess",
+                )
+            }
+
+            "gyldig-token-flex-delstreng-scope" -> {
+                TexasResponse(
+                    active = true,
+                    groups = listOf(flexGroupId),
+                    NAVident = "A123456",
+                    scp = "defaultaccess ${Scopes.SCOPE_FLEX_INTERNAL.value}-ekstra",
+                )
+            }
+
+            "gyldig-token-flex-feil-scope" -> {
+                TexasResponse(
+                    active = true,
+                    groups = listOf(flexGroupId),
+                    NAVident = "A123456",
+                    scp = "defaultaccess annet-scope",
+                )
+            }
+
+            "gyldig-token-flex-gruppe-app" -> {
+                TexasResponse(
+                    active = true,
+                    groups = listOf(flexGroupId),
+                    NAVident = "A123456",
+                    scp = "defaultaccess ${Scopes.SCOPE_FLEX_INTERNAL.value}",
+                    idtyp = "app",
                 )
             }
 

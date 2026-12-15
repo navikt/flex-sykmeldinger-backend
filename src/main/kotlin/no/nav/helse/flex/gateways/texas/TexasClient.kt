@@ -14,8 +14,10 @@ data class TexasResponse(
     val active: Boolean,
     val roles: List<String> = emptyList(),
     val groups: List<String> = emptyList(),
+    val scp: String? = null,
     val error: String? = null,
     val NAVident: String? = null,
+    val idtyp: String? = null,
 )
 
 interface TexasClient {

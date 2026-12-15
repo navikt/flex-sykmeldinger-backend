@@ -4,6 +4,7 @@ import jakarta.servlet.http.HttpServletRequest
 import no.nav.helse.flex.api.dto.FlexInternalSykmeldingDto
 import no.nav.helse.flex.config.IdentService
 import no.nav.helse.flex.config.Roles
+import no.nav.helse.flex.config.Scopes
 import no.nav.helse.flex.config.TokenValideringService
 import no.nav.helse.flex.config.getToken
 import no.nav.helse.flex.domain.AuditEntry
@@ -63,10 +64,12 @@ class SykmeldingTexasController(
         request: HttpServletRequest,
     ): ResponseEntity<FlexInternalResponse> {
         val navIdent =
-            tokenValideringService.validerGruppeOgHentNavIdent(
-                token = request.getToken(),
-                identityProvider = "entra_id",
-            )
+            tokenValideringService
+                .validerSaksbehandler(
+                    token = request.getToken(),
+                    identityProvider = "entra_id",
+                    forventetScope = Scopes.SCOPE_FLEX_INTERNAL,
+                ).navIdent
 
         val identer = identService.hentFolkeregisterIdenterMedHistorikkForFnr(fnrRequest.fnr)
         val sykmeldinger = sykmeldingLeser.hentAlleSykmeldinger(identer)
@@ -106,10 +109,12 @@ class SykmeldingTexasController(
         request: HttpServletRequest,
     ): ResponseEntity<FlexInternalSykmeldingDto> {
         val navIdent =
-            tokenValideringService.validerGruppeOgHentNavIdent(
-                token = request.getToken(),
-                identityProvider = "entra_id",
-            )
+            tokenValideringService
+                .validerSaksbehandler(
+                    token = request.getToken(),
+                    identityProvider = "entra_id",
+                    forventetScope = Scopes.SCOPE_FLEX_INTERNAL,
+                ).navIdent
 
         val sykmelding =
             sykmeldingLeser.hentSykmelding(sykmeldingId)

@@ -68,6 +68,9 @@ spec:
             roles:
               - "role-sykepengesoknad-backend"
         - application: flex-internal-frontend
+          permissions:
+            scopes:
+              - "flex-internal"
   observability:
     autoInstrumentation:
       enabled: true
