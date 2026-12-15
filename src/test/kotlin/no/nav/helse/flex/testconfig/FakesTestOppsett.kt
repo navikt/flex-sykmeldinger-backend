@@ -8,6 +8,7 @@ import no.nav.helse.flex.optin.OptInDbRepository
 import no.nav.helse.flex.sykmelding.ISykmeldingRepository
 import no.nav.helse.flex.testconfig.fakes.AdvisoryLockFake
 import no.nav.helse.flex.testconfig.fakes.AuditLogProducerFake
+import no.nav.helse.flex.testconfig.fakes.PopulasjonstilgangskontrollFake
 import no.nav.security.token.support.spring.test.EnableMockOAuth2Server
 import org.junit.jupiter.api.AfterAll
 import org.junit.jupiter.api.TestInstance
@@ -63,6 +64,9 @@ abstract class FakesTestOppsett {
     lateinit var auditLogProducer: AuditLogProducerFake
 
     @Autowired
+    lateinit var populasjonstilgangskontroll: PopulasjonstilgangskontrollFake
+
+    @Autowired
     lateinit var fakeUnleash: FakeUnleash
 
     @AfterAll
@@ -78,5 +82,6 @@ abstract class FakesTestOppsett {
         optInDbRepository.deleteAll()
         advisoryLock.reset()
         auditLogProducer.reset()
+        populasjonstilgangskontroll.reset()
     }
 }
