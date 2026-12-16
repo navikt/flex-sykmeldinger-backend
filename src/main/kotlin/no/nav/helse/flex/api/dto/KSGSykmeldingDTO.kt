@@ -14,7 +14,7 @@ data class KSGSykmeldingDTO(
     val aktivitet: List<KSGSykmeldingsperiodeDTO>,
     val sykmelder: KSGSykmelderDTO?,
     val pasientskjermbareOpplysninger: KSGPasientskjermbareOpplysningerDTO,
-    val mottattTidspunkt: OffsetDateTime,
+    val signaturDato: OffsetDateTime,
     val status: String,
     val arbeidsgiverOrgnummer: String?,
     val arbeidssituasjon: KSGArbeidssituasjonDTO?,
@@ -25,6 +25,7 @@ data class KSGSykmeldingDTO(
             sykmeldingId: String,
             type: SykmeldingType,
             sykmelder: Sykmelder?,
+            signaturDato: OffsetDateTime,
         ): KSGSykmeldingDTO =
             KSGSykmeldingDTO(
                 sykmeldingId = sykmeldingId,
@@ -63,7 +64,7 @@ data class KSGSykmeldingDTO(
                         tiltakNAV = sykmeldingDto.tiltakNAV,
                         andreTiltak = sykmeldingDto.andreTiltak,
                     ),
-                mottattTidspunkt = sykmeldingDto.mottattTidspunkt,
+                signaturDato = signaturDato,
                 status = sykmeldingDto.sykmeldingStatus.statusEvent,
                 arbeidsgiverOrgnummer = sykmeldingDto.sykmeldingStatus.arbeidsgiver?.orgnummer,
                 arbeidssituasjon =

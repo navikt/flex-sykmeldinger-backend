@@ -78,6 +78,7 @@ class KsgSykmeldingController(
                         sykmeldingId = it.sykmeldingId,
                         type = it.sykmeldingGrunnlag.type,
                         sykmelder = (it.sykmeldingGrunnlag as? NorskSykmeldingGrunnlag)?.sykmelder,
+                        signaturDato = it.sykmeldingGrunnlag.metadata.genDate,
                     )
                 },
             )
