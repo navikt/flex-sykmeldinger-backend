@@ -115,7 +115,7 @@ class KsgSykmeldingControllerTest : FakesTestOppsett() {
                                     .post(url)
                                     .header("Authorization", headerVerdi)
                                     .contentType(MediaType.APPLICATION_JSON)
-                                    .content(FnrRequest(fnr).serialisertTilString()),
+                                    .content(KsgSykmeldingRequest(fnr).serialisertTilString()),
                             ).andReturn()
                             .response
 
@@ -582,14 +582,40 @@ class KsgSykmeldingControllerTest : FakesTestOppsett() {
             respons.sykmeldinger.isEmpty() shouldBe true
         }
 
-        @Test
-        fun `returnerer 400 når fnr er ugyldig`() {
-            val respons = utførPost(gyldigKsgToken, "ikke-funnet").response
+        @TestFactory
+        fun `returnerer 400 når ident er ugyldig`(): List<DynamicTest> =
+            listOf(
+                "ikke siffer" to "ikke-funnet",
+                "for kort" to "0101011234",
+                "for lang (aktørId)" to "1234567890123",
+                "ikke-ASCII-siffer" to "٠١٠١٠١١٢٣٤٥",
+            ).map { (navn, ugyldigIdent) ->
+                DynamicTest.dynamicTest(navn) {
+                    slettDatabase()
+                    pdlClientFake.reset()
 
-            respons.status shouldBe 400
-            objectMapper.readTree(respons.contentAsString)["reason"].asString() shouldBe "UGYLDIG_FNR"
-            auditLogProducer.hentAuditEntries().size shouldBe 0
-        }
+                    val respons = utførPost(gyldigKsgToken, ugyldigIdent).response
+
+                    respons.status shouldBe 400
+                    objectMapper.readTree(respons.contentAsString)["reason"].asString() shouldBe "UGYLDIG_IDENT"
+                    auditLogProducer.hentAuditEntries().size shouldBe 0
+                }
+            }
+
+        @TestFactory
+        fun `godtar d-nummer og NPID som 11-sifret ident`(): List<DynamicTest> =
+            listOf(
+                "d-nummer" to "41010112345",
+                "NPID" to "01210112345",
+            ).map { (navn, ident) ->
+                DynamicTest.dynamicTest(navn) {
+                    slettDatabase()
+                    pdlClientFake.reset()
+
+                    utførPost(gyldigKsgToken, ident).response.status shouldBe 200
+                    populasjonstilgangskontroll.fnr shouldBe ident
+                }
+            }
 
         @Test
         fun `produserer audit-logg med riktig navident og fnr`() {
@@ -612,7 +638,7 @@ class KsgSykmeldingControllerTest : FakesTestOppsett() {
 
     private fun utførPost(
         token: String?,
-        requestFnr: String = fnr,
+        requestIdent: String = fnr,
     ): MvcResult =
         mockMvc
             .perform(
@@ -620,7 +646,7 @@ class KsgSykmeldingControllerTest : FakesTestOppsett() {
                     .post(url)
                     .authorizationHeader(token)
                     .contentType(MediaType.APPLICATION_JSON)
-                    .content(FnrRequest(requestFnr).serialisertTilString()),
+                    .content(KsgSykmeldingRequest(requestIdent).serialisertTilString()),
             ).andReturn()
 }
 

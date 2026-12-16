@@ -40,7 +40,7 @@ class KsgSykmeldingController(
     @PostMapping(value = ["/api/v1/ksg/sykmeldinger"])
     @ResponseBody
     fun hentSykmeldingerForKSG(
-        @RequestBody fnrRequest: FnrRequest,
+        @RequestBody ksgRequest: KsgSykmeldingRequest,
         request: HttpServletRequest,
     ): ResponseEntity<KSGSykmeldingerResponse> {
         if (!ksgAktivert) {
@@ -55,20 +55,20 @@ class KsgSykmeldingController(
                 gruppe = ksgLesetilgangGruppe,
             )
 
-        if (fnrRequest.fnr.length != 11 || !fnrRequest.fnr.all(Char::isDigit)) {
+        if (ksgRequest.ident.length != 11 || !ksgRequest.ident.all { it in '0'..'9' }) {
             throw FeilIdentException()
         }
 
-        kontrollerTilgang(saksbehandler, fnrRequest.fnr, request)
+        kontrollerTilgang(saksbehandler, ksgRequest.ident, request)
 
         try {
-            lagAuditLogg(saksbehandler.navIdent, fnrRequest.fnr, request, true)
+            lagAuditLogg(saksbehandler.navIdent, ksgRequest.ident, request, true)
         } catch (ex: Exception) {
             log.error("Kunne ikke auditlogge tillatt KSG-oppslag (${ex.javaClass.simpleName})")
             throw TjenesteUtilgjengeligException("Kunne ikke auditlogge tillatt KSG-oppslag")
         }
 
-        val identer = hentIdenter(fnrRequest.fnr)
+        val identer = hentIdenter(ksgRequest.ident)
         val sykmeldinger = sykmeldingLeser.hentAlleSykmeldinger(identer)
         val respons =
             KSGSykmeldingerResponse(
@@ -157,6 +157,10 @@ class KsgSykmeldingController(
     }
 }
 
+data class KsgSykmeldingRequest(
+    val ident: String,
+)
+
 data class KSGSykmeldingerResponse(
     val sykmeldinger: List<KSGSykmeldingDTO>,
 )
@@ -165,7 +169,7 @@ class FeilIdentException :
     AbstractApiError(
         message = "Forventer ident med 11 siffer",
         httpStatus = HttpStatus.BAD_REQUEST,
-        reason = "UGYLDIG_FNR",
+        reason = "UGYLDIG_IDENT",
         loglevel = LogLevel.WARN,
     )
 

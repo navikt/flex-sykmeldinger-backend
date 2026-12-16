@@ -33,7 +33,7 @@ class KsgDeaktivertControllerTest : FakesTestOppsett() {
                         .post("/api/v1/ksg/sykmeldinger")
                         .header("Authorization", "Bearer gyldig-token-ksg-gruppe")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(FnrRequest("01010112345").serialisertTilString()),
+                        .content(KsgSykmeldingRequest("01010112345").serialisertTilString()),
                 ).andReturn()
                 .response
 
