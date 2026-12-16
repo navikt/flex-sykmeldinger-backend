@@ -37,6 +37,7 @@ import no.nav.helse.flex.testdata.lagArbeidsgiver
 import no.nav.helse.flex.testdata.lagArbeidstakerBrukerSvar
 import no.nav.helse.flex.testdata.lagArbeidstakerTilleggsinfo
 import no.nav.helse.flex.testdata.lagDigitalSykmeldingGrunnlag
+import no.nav.helse.flex.testdata.lagIkkeDigitalMedisinskVurdering
 import no.nav.helse.flex.testdata.lagPasient
 import no.nav.helse.flex.testdata.lagSykmelding
 import no.nav.helse.flex.testdata.lagSykmeldingGrunnlag
@@ -361,13 +362,12 @@ class KsgSykmeldingControllerTest : FakesTestOppsett() {
             val respons = objectMapper.readValue<KSGSykmeldingerResponse>(responsJson).sykmeldinger.single()
 
             respons.sykmeldingId shouldBe "1"
-            respons.fnr shouldBe fnr
             respons.type shouldBe KSGSykmeldingTypeDTO.XML
             respons.sykmelder?.hpr shouldBe "1234567"
             respons.sykmelder?.helsepersonellKategori shouldBe KSGHelsepersonellKategoriDTO.LEGE
-            respons.tiltak?.tiltakArbeidsplassen shouldBe "Dette er et tiltak"
-            respons.tiltak?.tiltakNAV shouldBe "Behov for tilrettelegging"
-            respons.tiltak?.andreTiltak shouldBe "Redusert arbeidstid"
+            respons.tiltakArbeidsplassen shouldBe "Dette er et tiltak"
+            respons.pasientskjermbareOpplysninger.tiltakNAV shouldBe "Behov for tilrettelegging"
+            respons.pasientskjermbareOpplysninger.andreTiltak shouldBe "Redusert arbeidstid"
             val aktivitetIkkeMulig =
                 respons.aktivitet.first { it.type == KSGPeriodetypeDTO.AKTIVITET_IKKE_MULIG }.aktivitetIkkeMulig
             aktivitetIkkeMulig?.medisinskArsak?.arsak shouldBe listOf(KSGMedisinskArsakTypeDTO.TILSTAND_HINDRER_AKTIVITET)
@@ -379,13 +379,17 @@ class KsgSykmeldingControllerTest : FakesTestOppsett() {
             respons.aktivitet.first { it.type == KSGPeriodetypeDTO.BEHANDLINGSDAGER }.behandlingsdager shouldBe 1
             respons.aktivitet.first { it.type == KSGPeriodetypeDTO.REISETILSKUDD }.reisetilskudd shouldBe true
             respons.aktivitet.first { it.type == KSGPeriodetypeDTO.AVVENTENDE }.innspillTilArbeidsgiver shouldBe "Ingen"
-            respons.medisinskVurdering?.hovedDiagnose?.kode shouldBe "R51"
-            respons.medisinskVurdering?.biDiagnoser?.size shouldBe 1
+            respons.pasientskjermbareOpplysninger.medisinskVurdering
+                ?.hovedDiagnose
+                ?.kode shouldBe "R51"
+            respons.pasientskjermbareOpplysninger.medisinskVurdering
+                ?.biDiagnoser
+                ?.size shouldBe 1
             respons.status shouldBe "SENDT"
             respons.arbeidsgiverOrgnummer shouldBe "999999999"
             respons.arbeidssituasjon shouldBe KSGArbeidssituasjonDTO.ARBEIDSTAKER
-            respons.utdypendeOpplysninger.isNotEmpty() shouldBe true
-            respons.medisinskVurdering?.skjermetForPasient shouldBe false
+            respons.pasientskjermbareOpplysninger.utdypendeOpplysninger.isNotEmpty() shouldBe true
+            respons.pasientskjermbareOpplysninger.skjermetForPasient shouldBe false
             val sykmeldingJson = objectMapper.readTree(responsJson).at("/sykmeldinger/0")
             sykmeldingJson.at("/type").asString() shouldBe "XML"
             sykmeldingJson.at("/sykmelder/helsepersonellKategori").asString() shouldBe "LEGE"
@@ -394,7 +398,8 @@ class KsgSykmeldingControllerTest : FakesTestOppsett() {
             sykmeldingJson.at("/aktivitet/0/aktivitetIkkeMulig/medisinskArsak/arsak/0").asString() shouldBe "TILSTAND_HINDRER_AKTIVITET"
             sykmeldingJson.at("/aktivitet/0/aktivitetIkkeMulig/arbeidsrelatertArsak/arsak/0").asString() shouldBe
                 "MANGLENDE_TILRETTELEGGING"
-            sykmeldingJson.at("/medisinskVurdering/hovedDiagnose/kode").asString() shouldBe "R51"
+            sykmeldingJson.at("/pasientskjermbareOpplysninger/medisinskVurdering/hovedDiagnose/kode").asString() shouldBe "R51"
+            sykmeldingJson.has("fnr") shouldBe false
             sykmeldingJson.has("hendelser") shouldBe false
             sykmeldingJson.has("sykmelding") shouldBe false
         }
@@ -408,20 +413,49 @@ class KsgSykmeldingControllerTest : FakesTestOppsett() {
             sykmeldingJson.propertyNames().toSet() shouldBe
                 setOf(
                     "sykmeldingId",
-                    "fnr",
                     "type",
-                    "tiltak",
+                    "tiltakArbeidsplassen",
                     "aktivitet",
                     "sykmelder",
-                    "utdypendeOpplysninger",
-                    "medisinskVurdering",
+                    "pasientskjermbareOpplysninger",
                     "mottattTidspunkt",
                     "status",
                     "arbeidsgiverOrgnummer",
                     "arbeidssituasjon",
                 )
+            sykmeldingJson.at("/pasientskjermbareOpplysninger").propertyNames().toSet() shouldBe
+                setOf(
+                    "skjermetForPasient",
+                    "medisinskVurdering",
+                    "utdypendeOpplysninger",
+                    "tiltakNAV",
+                    "andreTiltak",
+                )
+            sykmeldingJson.has("fnr") shouldBe false
             sykmeldingJson.has("hendelser") shouldBe false
             sykmeldingJson.has("sykmelding") shouldBe false
+        }
+
+        @Test
+        fun `inkluderer pasientskjermede opplysninger og flagger dem i pasientskjermbareOpplysninger`() {
+            val grunnlag =
+                lagXMLSykmeldingGrunnlag(pasient = lagPasient(fnr = fnr)).copy(
+                    medisinskVurdering = lagIkkeDigitalMedisinskVurdering().copy(skjermetForPasient = true),
+                )
+            sykmeldingRepository.save(lagSykmelding(sykmeldingGrunnlag = grunnlag))
+
+            val skjermbare =
+                objectMapper
+                    .readValue<KSGSykmeldingerResponse>(hentKSGSykmeldinger())
+                    .sykmeldinger
+                    .single()
+                    .pasientskjermbareOpplysninger
+
+            skjermbare.skjermetForPasient shouldBe true
+            skjermbare.medisinskVurdering?.hovedDiagnose?.kode shouldBe "R51"
+            skjermbare.utdypendeOpplysninger.isNotEmpty() shouldBe true
+            skjermbare.tiltakNAV shouldBe "Behov for tilrettelegging"
+            skjermbare.andreTiltak shouldBe "Redusert arbeidstid"
         }
 
         @Test
@@ -463,6 +497,7 @@ class KsgSykmeldingControllerTest : FakesTestOppsett() {
                     .readValue<KSGSykmeldingerResponse>(hentKSGSykmeldinger())
                     .sykmeldinger
                     .single()
+                    .pasientskjermbareOpplysninger
                     .utdypendeOpplysninger
 
             utdypendeOpplysninger["blandetGruppe"]?.containsKey("skjermetSvar") shouldBe false
@@ -564,13 +599,17 @@ class KsgSykmeldingControllerTest : FakesTestOppsett() {
                     respons.type.name shouldBe sykmeldingGrunnlag.type.name
                     if (sykmeldingGrunnlag.type == SykmeldingType.UTENLANDSK) {
                         respons.sykmelder shouldBe null
-                        respons.tiltak shouldBe null
-                        respons.utdypendeOpplysninger.isEmpty() shouldBe true
+                        respons.tiltakArbeidsplassen shouldBe null
+                        respons.pasientskjermbareOpplysninger.tiltakNAV shouldBe null
+                        respons.pasientskjermbareOpplysninger.andreTiltak shouldBe null
+                        respons.pasientskjermbareOpplysninger.utdypendeOpplysninger.isEmpty() shouldBe true
                     } else {
                         (respons.sykmelder == null) shouldBe false
                     }
                     respons.aktivitet.isNotEmpty() shouldBe true
-                    respons.medisinskVurdering?.hovedDiagnose?.kode shouldBe "R51"
+                    respons.pasientskjermbareOpplysninger.medisinskVurdering
+                        ?.hovedDiagnose
+                        ?.kode shouldBe "R51"
                 }
             }
         }

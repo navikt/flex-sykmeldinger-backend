@@ -9,13 +9,11 @@ import java.time.OffsetDateTime
 
 data class KSGSykmeldingDTO(
     val sykmeldingId: String,
-    val fnr: String,
     val type: KSGSykmeldingTypeDTO,
-    val tiltak: KSGTiltakDTO?,
+    val tiltakArbeidsplassen: String?,
     val aktivitet: List<KSGSykmeldingsperiodeDTO>,
     val sykmelder: KSGSykmelderDTO?,
-    val utdypendeOpplysninger: Map<String, Map<String, KSGSporsmalSvarDTO>>,
-    val medisinskVurdering: KSGMedisinskVurderingDTO?,
+    val pasientskjermbareOpplysninger: KSGPasientskjermbareOpplysningerDTO,
     val mottattTidspunkt: OffsetDateTime,
     val status: String,
     val arbeidsgiverOrgnummer: String?,
@@ -25,22 +23,13 @@ data class KSGSykmeldingDTO(
         fun fra(
             sykmeldingDto: SykmeldingDTO,
             sykmeldingId: String,
-            fnr: String,
             type: SykmeldingType,
             sykmelder: Sykmelder?,
-        ): KSGSykmeldingDTO {
-            val tiltak =
-                KSGTiltakDTO(
-                    tiltakArbeidsplassen = sykmeldingDto.tiltakArbeidsplassen,
-                    tiltakNAV = sykmeldingDto.tiltakNAV,
-                    andreTiltak = sykmeldingDto.andreTiltak,
-                ).takeIf { it.tiltakArbeidsplassen != null || it.tiltakNAV != null || it.andreTiltak != null }
-
-            return KSGSykmeldingDTO(
+        ): KSGSykmeldingDTO =
+            KSGSykmeldingDTO(
                 sykmeldingId = sykmeldingId,
-                fnr = fnr,
                 type = KSGSykmeldingTypeDTO.fra(type),
-                tiltak = tiltak,
+                tiltakArbeidsplassen = sykmeldingDto.tiltakArbeidsplassen,
                 aktivitet = sykmeldingDto.sykmeldingsperioder.map(KSGSykmeldingsperiodeDTO::fra),
                 sykmelder =
                     sykmelder?.let {
@@ -49,26 +38,31 @@ data class KSGSykmeldingDTO(
                             helsepersonellKategori = KSGHelsepersonellKategoriDTO.fra(it.helsepersonellKategori),
                         )
                     },
-                utdypendeOpplysninger =
-                    sykmeldingDto.utdypendeOpplysninger
-                        .mapValues { (_, utdypendeOpplysninger) ->
-                            utdypendeOpplysninger
-                                .filterValues { svar ->
-                                    SvarRestriksjonDTO.SKJERMET_FOR_NAV !in svar.restriksjoner
-                                }.mapValues { (_, svar) -> KSGSporsmalSvarDTO.fra(svar) }
-                        }.filterValues { it.isNotEmpty() },
-                medisinskVurdering =
-                    sykmeldingDto.medisinskVurdering?.let {
-                        KSGMedisinskVurderingDTO(
-                            hovedDiagnose = it.hovedDiagnose?.let(KSGDiagnoseDTO::fra),
-                            biDiagnoser = it.biDiagnoser.map(KSGDiagnoseDTO::fra),
-                            annenFraversArsak = it.annenFraversArsak?.let(KSGAnnenFraversArsakDTO::fra),
-                            svangerskap = it.svangerskap,
-                            yrkesskade = it.yrkesskade,
-                            yrkesskadeDato = it.yrkesskadeDato,
-                            skjermetForPasient = sykmeldingDto.skjermesForPasient,
-                        )
-                    },
+                pasientskjermbareOpplysninger =
+                    KSGPasientskjermbareOpplysningerDTO(
+                        skjermetForPasient = sykmeldingDto.skjermesForPasient,
+                        medisinskVurdering =
+                            sykmeldingDto.medisinskVurdering?.let {
+                                KSGMedisinskVurderingDTO(
+                                    hovedDiagnose = it.hovedDiagnose?.let(KSGDiagnoseDTO::fra),
+                                    biDiagnoser = it.biDiagnoser.map(KSGDiagnoseDTO::fra),
+                                    annenFraversArsak = it.annenFraversArsak?.let(KSGAnnenFraversArsakDTO::fra),
+                                    svangerskap = it.svangerskap,
+                                    yrkesskade = it.yrkesskade,
+                                    yrkesskadeDato = it.yrkesskadeDato,
+                                )
+                            },
+                        utdypendeOpplysninger =
+                            sykmeldingDto.utdypendeOpplysninger
+                                .mapValues { (_, utdypendeOpplysninger) ->
+                                    utdypendeOpplysninger
+                                        .filterValues { svar ->
+                                            SvarRestriksjonDTO.SKJERMET_FOR_NAV !in svar.restriksjoner
+                                        }.mapValues { (_, svar) -> KSGSporsmalSvarDTO.fra(svar) }
+                                }.filterValues { it.isNotEmpty() },
+                        tiltakNAV = sykmeldingDto.tiltakNAV,
+                        andreTiltak = sykmeldingDto.andreTiltak,
+                    ),
                 mottattTidspunkt = sykmeldingDto.mottattTidspunkt,
                 status = sykmeldingDto.sykmeldingStatus.statusEvent,
                 arbeidsgiverOrgnummer = sykmeldingDto.sykmeldingStatus.arbeidsgiver?.orgnummer,
@@ -78,12 +72,13 @@ data class KSGSykmeldingDTO(
                         ?.svar
                         ?.let(KSGArbeidssituasjonDTO::fra),
             )
-        }
     }
 }
 
-data class KSGTiltakDTO(
-    val tiltakArbeidsplassen: String?,
+data class KSGPasientskjermbareOpplysningerDTO(
+    val skjermetForPasient: Boolean,
+    val medisinskVurdering: KSGMedisinskVurderingDTO?,
+    val utdypendeOpplysninger: Map<String, Map<String, KSGSporsmalSvarDTO>>,
     val tiltakNAV: String?,
     val andreTiltak: String?,
 )
@@ -166,7 +161,6 @@ data class KSGMedisinskVurderingDTO(
     val svangerskap: Boolean,
     val yrkesskade: Boolean,
     val yrkesskadeDato: LocalDate?,
-    val skjermetForPasient: Boolean,
 )
 
 data class KSGSykmeldingsperiodeDTO(
@@ -308,7 +302,7 @@ data class KSGSporsmalSvarDTO(
             KSGSporsmalSvarDTO(
                 sporsmal = svar.sporsmal,
                 svar = svar.svar,
-                restriksjoner = svar.restriksjoner.map(KSGSvarRestriksjonDTO::fra),
+                restriksjoner = svar.restriksjoner.mapNotNull(KSGSvarRestriksjonDTO::fraOrNull),
             )
     }
 }
@@ -316,15 +310,14 @@ data class KSGSporsmalSvarDTO(
 enum class KSGSvarRestriksjonDTO {
     SKJERMET_FOR_ARBEIDSGIVER,
     SKJERMET_FOR_PASIENT,
-    SKJERMET_FOR_NAV,
     ;
 
     companion object {
-        fun fra(restriksjon: SvarRestriksjonDTO): KSGSvarRestriksjonDTO =
+        fun fraOrNull(restriksjon: SvarRestriksjonDTO): KSGSvarRestriksjonDTO? =
             when (restriksjon) {
                 SvarRestriksjonDTO.SKJERMET_FOR_ARBEIDSGIVER -> SKJERMET_FOR_ARBEIDSGIVER
                 SvarRestriksjonDTO.SKJERMET_FOR_PASIENT -> SKJERMET_FOR_PASIENT
-                SvarRestriksjonDTO.SKJERMET_FOR_NAV -> SKJERMET_FOR_NAV
+                SvarRestriksjonDTO.SKJERMET_FOR_NAV -> null
             }
     }
 }

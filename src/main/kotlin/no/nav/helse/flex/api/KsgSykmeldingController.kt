@@ -76,7 +76,6 @@ class KsgSykmeldingController(
                     KSGSykmeldingDTO.fra(
                         sykmeldingDto = sykmeldingDtoKonverterer.konverter(it),
                         sykmeldingId = it.sykmeldingId,
-                        fnr = it.pasientFnr,
                         type = it.sykmeldingGrunnlag.type,
                         sykmelder = (it.sykmeldingGrunnlag as? NorskSykmeldingGrunnlag)?.sykmelder,
                     )
