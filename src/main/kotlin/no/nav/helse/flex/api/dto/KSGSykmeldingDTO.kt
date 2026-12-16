@@ -7,6 +7,21 @@ import no.nav.helse.flex.sykmelding.tsm.values.Sykmelder
 import java.time.LocalDate
 import java.time.OffsetDateTime
 
+/**
+ * Sykmelding slik den eksponeres til KSG.
+ *
+ * @property sykmeldingId Unik ID for sykmeldingen.
+ * @property type Kildeformat for sykmeldingen (`XML`, `PAPIR`, `UTENLANDSK` eller `DIGITAL`).
+ * @property tiltakArbeidsplassen Forslag til tiltak på arbeidsplassen (ikke skjermet for pasient).
+ * @property aktivitet Sykmeldingsperioder med fom, tom, aktivitetstype og eventuelle detaljer (f.eks. grad).
+ * @property sykmelder HPR-nummer og helsepersonellkategori for sykmelder (`null` for utenlandske sykmeldinger).
+ * @property pasientskjermbareOpplysninger Opplysninger som skjules for pasienten når `skjermetForPasient` er `true`.
+ * @property signaturDato Tidspunktet sykmeldingen ble generert/signert (`metadata.genDate`).
+ * @property mottattTidspunkt Tidspunktet Nav mottok sykmeldingen (`metadata.mottattDato`).
+ * @property status Gjeldende status fra siste hendelse (f.eks. `APEN`, `SENDT`, `AVBRUTT`, `BEKREFTET`).
+ * @property arbeidsgiverOrgnummer Organisasjonsnummer arbeidsgiveren er knyttet til i siste hendelse, hvis satt.
+ * @property arbeidssituasjon Brukerens oppgitte arbeidssituasjon i siste hendelse, hvis besvart.
+ */
 data class KSGSykmeldingDTO(
     val sykmeldingId: String,
     val type: KSGSykmeldingTypeDTO,
@@ -78,6 +93,15 @@ data class KSGSykmeldingDTO(
     }
 }
 
+/**
+ * Opplysninger i sykmeldingen som er skjermet for pasienten når [skjermetForPasient] er `true`.
+ *
+ * @property skjermetForPasient `true` hvis opplysningene i denne klassen ikke skal deles med pasienten.
+ * @property medisinskVurdering Diagnoser, svangerskap, yrkesskade og annen fraværsårsak.
+ * @property utdypendeOpplysninger Dynamiske spørsmål og svar fra behandler (svar merket `SKJERMET_FOR_NAV` er filtrert ut).
+ * @property tiltakNAV Forslag til tiltak fra Nav.
+ * @property andreTiltak Andre tiltak foreslått av behandler.
+ */
 data class KSGPasientskjermbareOpplysningerDTO(
     val skjermetForPasient: Boolean,
     val medisinskVurdering: KSGMedisinskVurderingDTO?,
