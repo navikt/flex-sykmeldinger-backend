@@ -3,7 +3,6 @@ package no.nav.helse.flex.api
 import com.github.navikt.tbd_libs.populasjonstilgang.api.PopulasjonstilgangskontrollProvider
 import com.github.navikt.tbd_libs.populasjonstilgang.api.TilgangskontrollResultat
 import jakarta.servlet.http.HttpServletRequest
-import jakarta.servlet.http.HttpServletResponse
 import no.nav.helse.flex.api.dto.KSGSykmeldingResponse
 import no.nav.helse.flex.config.*
 import no.nav.helse.flex.domain.AuditEntry
@@ -14,7 +13,6 @@ import no.nav.helse.flex.sykmelding.tsm.NorskSykmeldingGrunnlag
 import no.nav.helse.flex.utils.logger
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.http.CacheControl
-import org.springframework.http.HttpHeaders
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.PostMapping
@@ -44,10 +42,7 @@ class KsgSykmeldingController(
     fun hentSykmeldingerForKSG(
         @RequestBody fnrRequest: FnrRequest,
         request: HttpServletRequest,
-        response: HttpServletResponse,
     ): ResponseEntity<KSGSykmeldingerResponse> {
-        response.setHeader(HttpHeaders.CACHE_CONTROL, CacheControl.noStore().headerValue)
-
         if (!ksgAktivert) {
             throw TjenesteUtilgjengeligException("KSG-endepunktet er ikke tilgjengelig")
         }

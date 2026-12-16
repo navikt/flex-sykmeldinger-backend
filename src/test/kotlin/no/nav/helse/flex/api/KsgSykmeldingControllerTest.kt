@@ -251,6 +251,25 @@ class KsgSykmeldingControllerTest : FakesTestOppsett() {
             }
 
         @Test
+        fun `setter no-store også ved ugyldig JSON før controlleren kalles`() {
+            val respons =
+                mockMvc
+                    .perform(
+                        MockMvcRequestBuilders
+                            .post(url)
+                            .authorizationHeader(gyldigKsgToken)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{ugyldig-json"),
+                    ).andReturn()
+                    .response
+
+            respons.status shouldBe 500
+            respons.getHeader("Cache-Control") shouldBe "no-store"
+            populasjonstilgangskontroll.accessToken shouldBe null
+            pdlClientFake.antallKallTilHentIdenterMedHistorikk shouldBe 0
+        }
+
+        @Test
         fun `logger ikke fnr, token eller claims ved avslag og tekniske feil`() {
             val appLogger = LoggerFactory.getLogger("no.nav.helse.flex") as Logger
             val appender = ListAppender<ILoggingEvent>().apply { start() }
