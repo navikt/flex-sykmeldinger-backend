@@ -12,14 +12,14 @@ data class KSGSykmeldingResponse(
     val fnr: String,
     val type: KSGSykmeldingTypeDTO,
     val tiltak: KSGTiltakDTO?,
-    val aktivitet: List<SykmeldingsperiodeDTO>,
+    val aktivitet: List<KSGSykmeldingsperiodeDTO>,
     val sykmelder: KSGSykmelderDTO?,
-    val utdypendeOpplysninger: Map<String, Map<String, SporsmalSvarDTO>>,
+    val utdypendeOpplysninger: Map<String, Map<String, KSGSporsmalSvarDTO>>,
     val medisinskVurdering: KSGMedisinskVurderingDTO?,
     val mottattTidspunkt: OffsetDateTime,
     val status: String,
     val arbeidsgiverOrgnummer: String?,
-    val arbeidssituasjon: ArbeidssituasjonDTO?,
+    val arbeidssituasjon: KSGArbeidssituasjonDTO?,
 ) {
     companion object {
         fun fra(
@@ -41,7 +41,7 @@ data class KSGSykmeldingResponse(
                 fnr = fnr,
                 type = KSGSykmeldingTypeDTO.fra(type),
                 tiltak = tiltak,
-                aktivitet = sykmeldingDto.sykmeldingsperioder,
+                aktivitet = sykmeldingDto.sykmeldingsperioder.map(KSGSykmeldingsperiodeDTO::fra),
                 sykmelder =
                     sykmelder?.let {
                         KSGSykmelderDTO(
@@ -52,16 +52,17 @@ data class KSGSykmeldingResponse(
                 utdypendeOpplysninger =
                     sykmeldingDto.utdypendeOpplysninger
                         .mapValues { (_, utdypendeOpplysninger) ->
-                            utdypendeOpplysninger.filterValues { svar ->
-                                SvarRestriksjonDTO.SKJERMET_FOR_NAV !in svar.restriksjoner
-                            }
+                            utdypendeOpplysninger
+                                .filterValues { svar ->
+                                    SvarRestriksjonDTO.SKJERMET_FOR_NAV !in svar.restriksjoner
+                                }.mapValues { (_, svar) -> KSGSporsmalSvarDTO.fra(svar) }
                         }.filterValues { it.isNotEmpty() },
                 medisinskVurdering =
                     sykmeldingDto.medisinskVurdering?.let {
                         KSGMedisinskVurderingDTO(
-                            hovedDiagnose = it.hovedDiagnose,
-                            biDiagnoser = it.biDiagnoser,
-                            annenFraversArsak = it.annenFraversArsak,
+                            hovedDiagnose = it.hovedDiagnose?.let(KSGDiagnoseDTO::fra),
+                            biDiagnoser = it.biDiagnoser.map(KSGDiagnoseDTO::fra),
+                            annenFraversArsak = it.annenFraversArsak?.let(KSGAnnenFraversArsakDTO::fra),
                             svangerskap = it.svangerskap,
                             yrkesskade = it.yrkesskade,
                             yrkesskadeDato = it.yrkesskadeDato,
@@ -74,7 +75,8 @@ data class KSGSykmeldingResponse(
                 arbeidssituasjon =
                     sykmeldingDto.sykmeldingStatus.brukerSvar
                         ?.arbeidssituasjon
-                        ?.svar,
+                        ?.svar
+                        ?.let(KSGArbeidssituasjonDTO::fra),
             )
         }
     }
@@ -158,11 +160,257 @@ enum class KSGHelsepersonellKategoriDTO {
 }
 
 data class KSGMedisinskVurderingDTO(
-    val hovedDiagnose: DiagnoseDTO?,
-    val biDiagnoser: List<DiagnoseDTO>,
-    val annenFraversArsak: AnnenFraversArsakDTO?,
+    val hovedDiagnose: KSGDiagnoseDTO?,
+    val biDiagnoser: List<KSGDiagnoseDTO>,
+    val annenFraversArsak: KSGAnnenFraversArsakDTO?,
     val svangerskap: Boolean,
     val yrkesskade: Boolean,
     val yrkesskadeDato: LocalDate?,
     val skjermetForPasient: Boolean,
 )
+
+data class KSGSykmeldingsperiodeDTO(
+    val fom: LocalDate,
+    val tom: LocalDate,
+    val gradert: KSGGradertDTO?,
+    val behandlingsdager: Int?,
+    val innspillTilArbeidsgiver: String?,
+    val type: KSGPeriodetypeDTO,
+    val aktivitetIkkeMulig: KSGAktivitetIkkeMuligDTO?,
+    val reisetilskudd: Boolean,
+) {
+    companion object {
+        fun fra(periode: SykmeldingsperiodeDTO): KSGSykmeldingsperiodeDTO =
+            KSGSykmeldingsperiodeDTO(
+                fom = periode.fom,
+                tom = periode.tom,
+                gradert = periode.gradert?.let(KSGGradertDTO::fra),
+                behandlingsdager = periode.behandlingsdager,
+                innspillTilArbeidsgiver = periode.innspillTilArbeidsgiver,
+                type = KSGPeriodetypeDTO.fra(periode.type),
+                aktivitetIkkeMulig = periode.aktivitetIkkeMulig?.let(KSGAktivitetIkkeMuligDTO::fra),
+                reisetilskudd = periode.reisetilskudd,
+            )
+    }
+}
+
+data class KSGGradertDTO(
+    val grad: Int,
+    val reisetilskudd: Boolean,
+) {
+    companion object {
+        fun fra(gradert: GradertDTO): KSGGradertDTO =
+            KSGGradertDTO(
+                grad = gradert.grad,
+                reisetilskudd = gradert.reisetilskudd,
+            )
+    }
+}
+
+enum class KSGPeriodetypeDTO {
+    AKTIVITET_IKKE_MULIG,
+    AVVENTENDE,
+    BEHANDLINGSDAGER,
+    GRADERT,
+    REISETILSKUDD,
+    ;
+
+    companion object {
+        fun fra(type: PeriodetypeDTO): KSGPeriodetypeDTO =
+            when (type) {
+                PeriodetypeDTO.AKTIVITET_IKKE_MULIG -> AKTIVITET_IKKE_MULIG
+                PeriodetypeDTO.AVVENTENDE -> AVVENTENDE
+                PeriodetypeDTO.BEHANDLINGSDAGER -> BEHANDLINGSDAGER
+                PeriodetypeDTO.GRADERT -> GRADERT
+                PeriodetypeDTO.REISETILSKUDD -> REISETILSKUDD
+            }
+    }
+}
+
+data class KSGAktivitetIkkeMuligDTO(
+    val medisinskArsak: KSGMedisinskArsakDTO?,
+    val arbeidsrelatertArsak: KSGArbeidsrelatertArsakDTO?,
+) {
+    companion object {
+        fun fra(aktivitetIkkeMulig: AktivitetIkkeMuligDTO): KSGAktivitetIkkeMuligDTO =
+            KSGAktivitetIkkeMuligDTO(
+                medisinskArsak = aktivitetIkkeMulig.medisinskArsak?.let(KSGMedisinskArsakDTO::fra),
+                arbeidsrelatertArsak = aktivitetIkkeMulig.arbeidsrelatertArsak?.let(KSGArbeidsrelatertArsakDTO::fra),
+            )
+    }
+}
+
+data class KSGMedisinskArsakDTO(
+    val beskrivelse: String?,
+    val arsak: List<KSGMedisinskArsakTypeDTO>,
+) {
+    companion object {
+        fun fra(arsak: MedisinskArsakDTO): KSGMedisinskArsakDTO =
+            KSGMedisinskArsakDTO(
+                beskrivelse = arsak.beskrivelse,
+                arsak = arsak.arsak.map(KSGMedisinskArsakTypeDTO::fra),
+            )
+    }
+}
+
+enum class KSGMedisinskArsakTypeDTO {
+    TILSTAND_HINDRER_AKTIVITET,
+    AKTIVITET_FORVERRER_TILSTAND,
+    AKTIVITET_FORHINDRER_BEDRING,
+    ANNET,
+    ;
+
+    companion object {
+        fun fra(type: MedisinskArsakTypeDTO): KSGMedisinskArsakTypeDTO =
+            when (type) {
+                MedisinskArsakTypeDTO.TILSTAND_HINDRER_AKTIVITET -> TILSTAND_HINDRER_AKTIVITET
+                MedisinskArsakTypeDTO.AKTIVITET_FORVERRER_TILSTAND -> AKTIVITET_FORVERRER_TILSTAND
+                MedisinskArsakTypeDTO.AKTIVITET_FORHINDRER_BEDRING -> AKTIVITET_FORHINDRER_BEDRING
+                MedisinskArsakTypeDTO.ANNET -> ANNET
+            }
+    }
+}
+
+data class KSGArbeidsrelatertArsakDTO(
+    val beskrivelse: String?,
+    val arsak: List<KSGArbeidsrelatertArsakTypeDTO>,
+) {
+    companion object {
+        fun fra(arsak: ArbeidsrelatertArsakDTO): KSGArbeidsrelatertArsakDTO =
+            KSGArbeidsrelatertArsakDTO(
+                beskrivelse = arsak.beskrivelse,
+                arsak = arsak.arsak.map(KSGArbeidsrelatertArsakTypeDTO::fra),
+            )
+    }
+}
+
+enum class KSGArbeidsrelatertArsakTypeDTO {
+    MANGLENDE_TILRETTELEGGING,
+    ANNET,
+    ;
+
+    companion object {
+        fun fra(type: ArbeidsrelatertArsakTypeDTO): KSGArbeidsrelatertArsakTypeDTO =
+            when (type) {
+                ArbeidsrelatertArsakTypeDTO.MANGLENDE_TILRETTELEGGING -> MANGLENDE_TILRETTELEGGING
+                ArbeidsrelatertArsakTypeDTO.ANNET -> ANNET
+            }
+    }
+}
+
+data class KSGSporsmalSvarDTO(
+    val sporsmal: String?,
+    val svar: String,
+    val restriksjoner: List<KSGSvarRestriksjonDTO>,
+) {
+    companion object {
+        fun fra(svar: SporsmalSvarDTO): KSGSporsmalSvarDTO =
+            KSGSporsmalSvarDTO(
+                sporsmal = svar.sporsmal,
+                svar = svar.svar,
+                restriksjoner = svar.restriksjoner.map(KSGSvarRestriksjonDTO::fra),
+            )
+    }
+}
+
+enum class KSGSvarRestriksjonDTO {
+    SKJERMET_FOR_ARBEIDSGIVER,
+    SKJERMET_FOR_PASIENT,
+    SKJERMET_FOR_NAV,
+    ;
+
+    companion object {
+        fun fra(restriksjon: SvarRestriksjonDTO): KSGSvarRestriksjonDTO =
+            when (restriksjon) {
+                SvarRestriksjonDTO.SKJERMET_FOR_ARBEIDSGIVER -> SKJERMET_FOR_ARBEIDSGIVER
+                SvarRestriksjonDTO.SKJERMET_FOR_PASIENT -> SKJERMET_FOR_PASIENT
+                SvarRestriksjonDTO.SKJERMET_FOR_NAV -> SKJERMET_FOR_NAV
+            }
+    }
+}
+
+data class KSGDiagnoseDTO(
+    val kode: String,
+    val system: String,
+    val tekst: String?,
+) {
+    companion object {
+        fun fra(diagnose: DiagnoseDTO): KSGDiagnoseDTO =
+            KSGDiagnoseDTO(
+                kode = diagnose.kode,
+                system = diagnose.system,
+                tekst = diagnose.tekst,
+            )
+    }
+}
+
+data class KSGAnnenFraversArsakDTO(
+    val beskrivelse: String?,
+    val grunn: List<KSGAnnenFraverGrunnDTO>,
+) {
+    companion object {
+        fun fra(arsak: AnnenFraversArsakDTO): KSGAnnenFraversArsakDTO =
+            KSGAnnenFraversArsakDTO(
+                beskrivelse = arsak.beskrivelse,
+                grunn = arsak.grunn.map(KSGAnnenFraverGrunnDTO::fra),
+            )
+    }
+}
+
+enum class KSGAnnenFraverGrunnDTO {
+    GODKJENT_HELSEINSTITUSJON,
+    BEHANDLING_FORHINDRER_ARBEID,
+    ARBEIDSRETTET_TILTAK,
+    MOTTAR_TILSKUDD_GRUNNET_HELSETILSTAND,
+    NODVENDIG_KONTROLLUNDENRSOKELSE,
+    SMITTEFARE,
+    ABORT,
+    UFOR_GRUNNET_BARNLOSHET,
+    DONOR,
+    BEHANDLING_STERILISERING,
+    ;
+
+    companion object {
+        fun fra(grunn: AnnenFraverGrunnDTO): KSGAnnenFraverGrunnDTO =
+            when (grunn) {
+                AnnenFraverGrunnDTO.GODKJENT_HELSEINSTITUSJON -> GODKJENT_HELSEINSTITUSJON
+                AnnenFraverGrunnDTO.BEHANDLING_FORHINDRER_ARBEID -> BEHANDLING_FORHINDRER_ARBEID
+                AnnenFraverGrunnDTO.ARBEIDSRETTET_TILTAK -> ARBEIDSRETTET_TILTAK
+                AnnenFraverGrunnDTO.MOTTAR_TILSKUDD_GRUNNET_HELSETILSTAND -> MOTTAR_TILSKUDD_GRUNNET_HELSETILSTAND
+                AnnenFraverGrunnDTO.NODVENDIG_KONTROLLUNDENRSOKELSE -> NODVENDIG_KONTROLLUNDENRSOKELSE
+                AnnenFraverGrunnDTO.SMITTEFARE -> SMITTEFARE
+                AnnenFraverGrunnDTO.ABORT -> ABORT
+                AnnenFraverGrunnDTO.UFOR_GRUNNET_BARNLOSHET -> UFOR_GRUNNET_BARNLOSHET
+                AnnenFraverGrunnDTO.DONOR -> DONOR
+                AnnenFraverGrunnDTO.BEHANDLING_STERILISERING -> BEHANDLING_STERILISERING
+            }
+    }
+}
+
+enum class KSGArbeidssituasjonDTO {
+    ARBEIDSTAKER,
+    FRILANSER,
+    NAERINGSDRIVENDE,
+    FISKER,
+    JORDBRUKER,
+    ARBEIDSLEDIG,
+    PERMITTERT,
+    VERNEPLIKTIG,
+    ANNET,
+    ;
+
+    companion object {
+        fun fra(arbeidssituasjon: ArbeidssituasjonDTO): KSGArbeidssituasjonDTO =
+            when (arbeidssituasjon) {
+                ArbeidssituasjonDTO.ARBEIDSTAKER -> ARBEIDSTAKER
+                ArbeidssituasjonDTO.FRILANSER -> FRILANSER
+                ArbeidssituasjonDTO.NAERINGSDRIVENDE -> NAERINGSDRIVENDE
+                ArbeidssituasjonDTO.FISKER -> FISKER
+                ArbeidssituasjonDTO.JORDBRUKER -> JORDBRUKER
+                ArbeidssituasjonDTO.ARBEIDSLEDIG -> ARBEIDSLEDIG
+                ArbeidssituasjonDTO.PERMITTERT -> PERMITTERT
+                ArbeidssituasjonDTO.VERNEPLIKTIG -> VERNEPLIKTIG
+                ArbeidssituasjonDTO.ANNET -> ANNET
+            }
+    }
+}

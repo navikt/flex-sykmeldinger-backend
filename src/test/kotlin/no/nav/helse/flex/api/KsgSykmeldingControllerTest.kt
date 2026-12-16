@@ -7,11 +7,11 @@ import com.github.navikt.tbd_libs.populasjonstilgang.api.TilgangSomMangler
 import com.github.navikt.tbd_libs.populasjonstilgang.api.TilgangskontrollResultat
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldNotContain
-import no.nav.helse.flex.api.dto.ArbeidssituasjonDTO
+import no.nav.helse.flex.api.dto.KSGArbeidssituasjonDTO
 import no.nav.helse.flex.api.dto.KSGHelsepersonellKategoriDTO
+import no.nav.helse.flex.api.dto.KSGMedisinskArsakTypeDTO
+import no.nav.helse.flex.api.dto.KSGPeriodetypeDTO
 import no.nav.helse.flex.api.dto.KSGSykmeldingTypeDTO
-import no.nav.helse.flex.api.dto.MedisinskArsakTypeDTO
-import no.nav.helse.flex.api.dto.PeriodetypeDTO
 import no.nav.helse.flex.gateways.pdl.FunctionalPdlError
 import no.nav.helse.flex.gateways.pdl.PdlIdent
 import no.nav.helse.flex.sykmelding.tsm.ArbeidsrelatertArsak
@@ -369,26 +369,32 @@ class KsgSykmeldingControllerTest : FakesTestOppsett() {
             respons.tiltak?.tiltakNAV shouldBe "Behov for tilrettelegging"
             respons.tiltak?.andreTiltak shouldBe "Redusert arbeidstid"
             val aktivitetIkkeMulig =
-                respons.aktivitet.first { it.type == PeriodetypeDTO.AKTIVITET_IKKE_MULIG }.aktivitetIkkeMulig
-            aktivitetIkkeMulig?.medisinskArsak?.arsak shouldBe listOf(MedisinskArsakTypeDTO.TILSTAND_HINDRER_AKTIVITET)
+                respons.aktivitet.first { it.type == KSGPeriodetypeDTO.AKTIVITET_IKKE_MULIG }.aktivitetIkkeMulig
+            aktivitetIkkeMulig?.medisinskArsak?.arsak shouldBe listOf(KSGMedisinskArsakTypeDTO.TILSTAND_HINDRER_AKTIVITET)
             aktivitetIkkeMulig?.arbeidsrelatertArsak?.beskrivelse shouldBe "Manglende tilrettelegging"
             respons.aktivitet
-                .first { it.type == PeriodetypeDTO.GRADERT }
+                .first { it.type == KSGPeriodetypeDTO.GRADERT }
                 .gradert
                 ?.grad shouldBe 1
-            respons.aktivitet.first { it.type == PeriodetypeDTO.BEHANDLINGSDAGER }.behandlingsdager shouldBe 1
-            respons.aktivitet.first { it.type == PeriodetypeDTO.REISETILSKUDD }.reisetilskudd shouldBe true
-            respons.aktivitet.first { it.type == PeriodetypeDTO.AVVENTENDE }.innspillTilArbeidsgiver shouldBe "Ingen"
+            respons.aktivitet.first { it.type == KSGPeriodetypeDTO.BEHANDLINGSDAGER }.behandlingsdager shouldBe 1
+            respons.aktivitet.first { it.type == KSGPeriodetypeDTO.REISETILSKUDD }.reisetilskudd shouldBe true
+            respons.aktivitet.first { it.type == KSGPeriodetypeDTO.AVVENTENDE }.innspillTilArbeidsgiver shouldBe "Ingen"
             respons.medisinskVurdering?.hovedDiagnose?.kode shouldBe "R51"
             respons.medisinskVurdering?.biDiagnoser?.size shouldBe 1
             respons.status shouldBe "SENDT"
             respons.arbeidsgiverOrgnummer shouldBe "999999999"
-            respons.arbeidssituasjon shouldBe ArbeidssituasjonDTO.ARBEIDSTAKER
+            respons.arbeidssituasjon shouldBe KSGArbeidssituasjonDTO.ARBEIDSTAKER
             respons.utdypendeOpplysninger.isNotEmpty() shouldBe true
             respons.medisinskVurdering?.skjermetForPasient shouldBe false
             val sykmeldingJson = objectMapper.readTree(responsJson).at("/sykmeldinger/0")
             sykmeldingJson.at("/type").asString() shouldBe "XML"
             sykmeldingJson.at("/sykmelder/helsepersonellKategori").asString() shouldBe "LEGE"
+            sykmeldingJson.at("/arbeidssituasjon").asString() shouldBe "ARBEIDSTAKER"
+            sykmeldingJson.at("/aktivitet/0/type").asString() shouldBe "AKTIVITET_IKKE_MULIG"
+            sykmeldingJson.at("/aktivitet/0/aktivitetIkkeMulig/medisinskArsak/arsak/0").asString() shouldBe "TILSTAND_HINDRER_AKTIVITET"
+            sykmeldingJson.at("/aktivitet/0/aktivitetIkkeMulig/arbeidsrelatertArsak/arsak/0").asString() shouldBe
+                "MANGLENDE_TILRETTELEGGING"
+            sykmeldingJson.at("/medisinskVurdering/hovedDiagnose/kode").asString() shouldBe "R51"
             sykmeldingJson.has("hendelser") shouldBe false
             sykmeldingJson.has("sykmelding") shouldBe false
         }
