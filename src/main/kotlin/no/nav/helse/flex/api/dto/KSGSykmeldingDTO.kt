@@ -15,6 +15,7 @@ data class KSGSykmeldingDTO(
     val sykmelder: KSGSykmelderDTO?,
     val pasientskjermbareOpplysninger: KSGPasientskjermbareOpplysningerDTO,
     val signaturDato: OffsetDateTime,
+    val mottattTidspunkt: OffsetDateTime,
     val status: String,
     val arbeidsgiverOrgnummer: String?,
     val arbeidssituasjon: KSGArbeidssituasjonDTO?,
@@ -65,6 +66,7 @@ data class KSGSykmeldingDTO(
                         andreTiltak = sykmeldingDto.andreTiltak,
                     ),
                 signaturDato = signaturDato,
+                mottattTidspunkt = sykmeldingDto.mottattTidspunkt,
                 status = sykmeldingDto.sykmeldingStatus.statusEvent,
                 arbeidsgiverOrgnummer = sykmeldingDto.sykmeldingStatus.arbeidsgiver?.orgnummer,
                 arbeidssituasjon =

@@ -386,6 +386,7 @@ class KsgSykmeldingControllerTest : FakesTestOppsett() {
                 ?.biDiagnoser
                 ?.size shouldBe 1
             respons.signaturDato shouldBe grunnlag.metadata.genDate
+            respons.mottattTidspunkt shouldBe grunnlag.metadata.mottattDato
             respons.status shouldBe "SENDT"
             respons.arbeidsgiverOrgnummer shouldBe "999999999"
             respons.arbeidssituasjon shouldBe KSGArbeidssituasjonDTO.ARBEIDSTAKER
@@ -420,6 +421,7 @@ class KsgSykmeldingControllerTest : FakesTestOppsett() {
                     "sykmelder",
                     "pasientskjermbareOpplysninger",
                     "signaturDato",
+                    "mottattTidspunkt",
                     "status",
                     "arbeidsgiverOrgnummer",
                     "arbeidssituasjon",
