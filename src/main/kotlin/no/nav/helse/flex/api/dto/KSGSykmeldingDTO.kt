@@ -7,7 +7,7 @@ import no.nav.helse.flex.sykmelding.tsm.values.Sykmelder
 import java.time.LocalDate
 import java.time.OffsetDateTime
 
-data class KSGSykmeldingResponse(
+data class KSGSykmeldingDTO(
     val sykmeldingId: String,
     val fnr: String,
     val type: KSGSykmeldingTypeDTO,
@@ -28,7 +28,7 @@ data class KSGSykmeldingResponse(
             fnr: String,
             type: SykmeldingType,
             sykmelder: Sykmelder?,
-        ): KSGSykmeldingResponse {
+        ): KSGSykmeldingDTO {
             val tiltak =
                 KSGTiltakDTO(
                     tiltakArbeidsplassen = sykmeldingDto.tiltakArbeidsplassen,
@@ -36,7 +36,7 @@ data class KSGSykmeldingResponse(
                     andreTiltak = sykmeldingDto.andreTiltak,
                 ).takeIf { it.tiltakArbeidsplassen != null || it.tiltakNAV != null || it.andreTiltak != null }
 
-            return KSGSykmeldingResponse(
+            return KSGSykmeldingDTO(
                 sykmeldingId = sykmeldingId,
                 fnr = fnr,
                 type = KSGSykmeldingTypeDTO.fra(type),

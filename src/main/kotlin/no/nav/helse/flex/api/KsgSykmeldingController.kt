@@ -3,7 +3,7 @@ package no.nav.helse.flex.api
 import com.github.navikt.tbd_libs.populasjonstilgang.api.PopulasjonstilgangskontrollProvider
 import com.github.navikt.tbd_libs.populasjonstilgang.api.TilgangskontrollResultat
 import jakarta.servlet.http.HttpServletRequest
-import no.nav.helse.flex.api.dto.KSGSykmeldingResponse
+import no.nav.helse.flex.api.dto.KSGSykmeldingDTO
 import no.nav.helse.flex.config.*
 import no.nav.helse.flex.domain.AuditEntry
 import no.nav.helse.flex.domain.EventType
@@ -73,7 +73,7 @@ class KsgSykmeldingController(
         val respons =
             KSGSykmeldingerResponse(
                 sykmeldinger.map {
-                    KSGSykmeldingResponse.fra(
+                    KSGSykmeldingDTO.fra(
                         sykmeldingDto = sykmeldingDtoKonverterer.konverter(it),
                         sykmeldingId = it.sykmeldingId,
                         fnr = it.pasientFnr,
@@ -158,7 +158,7 @@ class KsgSykmeldingController(
 }
 
 data class KSGSykmeldingerResponse(
-    val sykmeldinger: List<KSGSykmeldingResponse>,
+    val sykmeldinger: List<KSGSykmeldingDTO>,
 )
 
 class FeilIdentException :
