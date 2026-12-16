@@ -66,6 +66,13 @@ class KsgSykmeldingController(
 
         kontrollerTilgang(saksbehandler, fnrRequest.fnr, request)
 
+        try {
+            lagAuditLogg(saksbehandler.navIdent, fnrRequest.fnr, request, true)
+        } catch (ex: Exception) {
+            log.error("Kunne ikke auditlogge tillatt KSG-oppslag (${ex.javaClass.simpleName})")
+            throw TjenesteUtilgjengeligException("Kunne ikke auditlogge tillatt KSG-oppslag")
+        }
+
         val identer = hentIdenter(fnrRequest.fnr)
         val sykmeldinger = sykmeldingLeser.hentAlleSykmeldinger(identer)
         val respons =
@@ -80,13 +87,6 @@ class KsgSykmeldingController(
                     )
                 },
             )
-
-        try {
-            lagAuditLogg(saksbehandler.navIdent, fnrRequest.fnr, request, true)
-        } catch (ex: Exception) {
-            log.error("Kunne ikke auditlogge tillatt KSG-oppslag (${ex.javaClass.simpleName})")
-            throw TjenesteUtilgjengeligException("Kunne ikke auditlogge tillatt KSG-oppslag")
-        }
 
         return ResponseEntity
             .ok()

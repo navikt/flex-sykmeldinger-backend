@@ -218,6 +218,7 @@ class KsgSykmeldingControllerTest : FakesTestOppsett() {
 
             respons.status shouldBe 503
             respons.contentAsString.contains("sykmeldinger") shouldBe false
+            pdlClientFake.antallKallTilHentIdenterMedHistorikk shouldBe 0
             auditLogProducer.hentAuditEntries().size shouldBe 0
         }
 
