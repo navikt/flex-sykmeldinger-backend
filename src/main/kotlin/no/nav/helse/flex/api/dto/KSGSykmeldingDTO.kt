@@ -275,74 +275,56 @@ data class KSGMedisinskVurderingDTO(
 data class KSGSykmeldingsperiodeDTO(
     val fom: LocalDate,
     val tom: LocalDate,
-    val gradert: KSGGradertDTO?,
-    val behandlingsdager: Int?,
-    val innspillTilArbeidsgiver: String?,
     val type: KSGPeriodetypeDTO,
-    val aktivitetIkkeMulig: KSGAktivitetIkkeMuligDTO?,
-    val reisetilskudd: Boolean,
+    val gradert: KSGGradertDTO? = null,
+    val behandlingsdager: Int? = null,
+    val innspillTilArbeidsgiver: String? = null,
+    val aktivitetIkkeMulig: KSGAktivitetIkkeMuligDTO? = null,
+    val reisetilskudd: Boolean = false,
 ) {
     companion object {
-        fun fra(aktivitet: Aktivitet): KSGSykmeldingsperiodeDTO =
-            when (aktivitet) {
-                is AktivitetIkkeMulig ->
-                    KSGSykmeldingsperiodeDTO(
-                        fom = aktivitet.fom,
-                        tom = aktivitet.tom,
-                        gradert = null,
-                        behandlingsdager = null,
-                        innspillTilArbeidsgiver = null,
-                        type = KSGPeriodetypeDTO.AKTIVITET_IKKE_MULIG,
-                        aktivitetIkkeMulig = KSGAktivitetIkkeMuligDTO.fra(aktivitet),
-                        reisetilskudd = false,
-                    )
-                is Avventende ->
-                    KSGSykmeldingsperiodeDTO(
-                        fom = aktivitet.fom,
-                        tom = aktivitet.tom,
-                        gradert = null,
-                        behandlingsdager = null,
-                        innspillTilArbeidsgiver = aktivitet.innspillTilArbeidsgiver,
-                        type = KSGPeriodetypeDTO.AVVENTENDE,
-                        aktivitetIkkeMulig = null,
-                        reisetilskudd = false,
-                    )
-                is Behandlingsdager ->
-                    KSGSykmeldingsperiodeDTO(
-                        fom = aktivitet.fom,
-                        tom = aktivitet.tom,
-                        gradert = null,
-                        behandlingsdager = aktivitet.antallBehandlingsdager,
-                        innspillTilArbeidsgiver = null,
-                        type = KSGPeriodetypeDTO.BEHANDLINGSDAGER,
-                        aktivitetIkkeMulig = null,
-                        reisetilskudd = false,
-                    )
-                is Gradert ->
-                    KSGSykmeldingsperiodeDTO(
-                        fom = aktivitet.fom,
-                        tom = aktivitet.tom,
-                        gradert = KSGGradertDTO.fra(aktivitet),
-                        behandlingsdager = null,
-                        innspillTilArbeidsgiver = null,
-                        type = KSGPeriodetypeDTO.GRADERT,
-                        aktivitetIkkeMulig = null,
-                        reisetilskudd = false,
-                    )
-                is Reisetilskudd ->
-                    KSGSykmeldingsperiodeDTO(
-                        fom = aktivitet.fom,
-                        tom = aktivitet.tom,
-                        gradert = null,
-                        behandlingsdager = null,
-                        innspillTilArbeidsgiver = null,
-                        type = KSGPeriodetypeDTO.REISETILSKUDD,
-                        aktivitetIkkeMulig = null,
-                        reisetilskudd = true,
-                    )
-            }
+        fun fra(aktivitet: Aktivitet): KSGSykmeldingsperiodeDTO = aktivitet.tilKSGPeriode()
     }
 }
+
+private fun Aktivitet.tilKSGPeriode(): KSGSykmeldingsperiodeDTO =
+    when (this) {
+        is AktivitetIkkeMulig ->
+            KSGSykmeldingsperiodeDTO(
+                fom = fom,
+                tom = tom,
+                type = KSGPeriodetypeDTO.AKTIVITET_IKKE_MULIG,
+                aktivitetIkkeMulig = KSGAktivitetIkkeMuligDTO.fra(this),
+            )
+        is Avventende ->
+            KSGSykmeldingsperiodeDTO(
+                fom = fom,
+                tom = tom,
+                type = KSGPeriodetypeDTO.AVVENTENDE,
+                innspillTilArbeidsgiver = innspillTilArbeidsgiver,
+            )
+        is Behandlingsdager ->
+            KSGSykmeldingsperiodeDTO(
+                fom = fom,
+                tom = tom,
+                type = KSGPeriodetypeDTO.BEHANDLINGSDAGER,
+                behandlingsdager = antallBehandlingsdager,
+            )
+        is Gradert ->
+            KSGSykmeldingsperiodeDTO(
+                fom = fom,
+                tom = tom,
+                type = KSGPeriodetypeDTO.GRADERT,
+                gradert = KSGGradertDTO.fra(this),
+            )
+        is Reisetilskudd ->
+            KSGSykmeldingsperiodeDTO(
+                fom = fom,
+                tom = tom,
+                type = KSGPeriodetypeDTO.REISETILSKUDD,
+                reisetilskudd = true,
+            )
+    }
 
 data class KSGGradertDTO(
     val grad: Int,
