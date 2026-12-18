@@ -68,7 +68,14 @@ private fun Tilleggsinfo.finnOrgnummer(): String? =
         is ArbeidstakerTilleggsinfo -> arbeidsgiver.orgnummer
         is FiskerTilleggsinfo -> arbeidsgiver?.orgnummer
         is UtdatertFormatTilleggsinfo -> arbeidsgiver?.orgnummer
-        else -> null
+        is ArbeidsledigTilleggsinfo,
+        is PermittertTilleggsinfo,
+        FrilanserTilleggsinfo,
+        JordbrukerTilleggsinfo,
+        NaringsdrivendeTilleggsinfo,
+        VernepliktigTilleggsinfo,
+        AnnetArbeidssituasjonTilleggsinfo,
+        -> null
     }
 
 private fun Sykmelder.tilKsgDTO(): KSGSykmelderDTO =

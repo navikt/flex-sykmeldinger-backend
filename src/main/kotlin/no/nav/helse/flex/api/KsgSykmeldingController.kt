@@ -12,7 +12,6 @@ import no.nav.helse.flex.sykmelding.Sykmelding
 import no.nav.helse.flex.sykmelding.SykmeldingLeser
 import no.nav.helse.flex.utils.logger
 import org.springframework.beans.factory.annotation.Value
-import org.springframework.http.CacheControl
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.PostMapping
@@ -74,10 +73,7 @@ class KsgSykmeldingController(
                 sykmeldinger.map(Sykmelding::tilKsgSykmeldingDTO),
             )
 
-        return ResponseEntity
-            .ok()
-            .cacheControl(CacheControl.noStore())
-            .body(respons)
+        return ResponseEntity.ok(respons)
     }
 
     private fun hentIdenter(fnr: String) =
