@@ -8,6 +8,7 @@ import no.nav.helse.flex.config.*
 import no.nav.helse.flex.domain.AuditEntry
 import no.nav.helse.flex.domain.EventType
 import no.nav.helse.flex.gateways.AuditLogProducer
+import no.nav.helse.flex.sykmelding.Sykmelding
 import no.nav.helse.flex.sykmelding.SykmeldingLeser
 import no.nav.helse.flex.utils.logger
 import org.springframework.beans.factory.annotation.Value
@@ -70,7 +71,7 @@ class KsgSykmeldingController(
         val sykmeldinger = sykmeldingLeser.hentAlleSykmeldinger(identer)
         val respons =
             KSGSykmeldingerResponse(
-                sykmeldinger.map(KSGSykmeldingDTO::fra),
+                sykmeldinger.map(Sykmelding::tilKsgSykmeldingDTO),
             )
 
         return ResponseEntity
