@@ -11,12 +11,15 @@ import no.nav.helse.flex.api.dto.KSGArbeidssituasjonDTO
 import no.nav.helse.flex.api.dto.KSGHelsepersonellKategoriDTO
 import no.nav.helse.flex.api.dto.KSGMedisinskArsakTypeDTO
 import no.nav.helse.flex.api.dto.KSGPeriodetypeDTO
+import no.nav.helse.flex.api.dto.KSGRegelStatusDTO
+import no.nav.helse.flex.api.dto.KSGStatusDTO
 import no.nav.helse.flex.api.dto.KSGSykmeldingTypeDTO
 import no.nav.helse.flex.gateways.pdl.FunctionalPdlError
 import no.nav.helse.flex.gateways.pdl.PdlIdent
 import no.nav.helse.flex.sykmelding.tsm.ArbeidsrelatertArsak
 import no.nav.helse.flex.sykmelding.tsm.ArbeidsrelatertArsakType
 import no.nav.helse.flex.sykmelding.tsm.PapirSykmeldingGrunnlag
+import no.nav.helse.flex.sykmelding.tsm.RuleType
 import no.nav.helse.flex.sykmelding.tsm.SporsmalSvar
 import no.nav.helse.flex.sykmelding.tsm.SvarRestriksjon
 import no.nav.helse.flex.sykmelding.tsm.SykmeldingGrunnlag
@@ -43,6 +46,7 @@ import no.nav.helse.flex.testdata.lagSykmelding
 import no.nav.helse.flex.testdata.lagSykmeldingGrunnlag
 import no.nav.helse.flex.testdata.lagSykmeldingHendelse
 import no.nav.helse.flex.testdata.lagUtenlandskSykmeldingGrunnlag
+import no.nav.helse.flex.testdata.lagValidation
 import no.nav.helse.flex.testdata.lagXMLSykmeldingGrunnlag
 import no.nav.helse.flex.utils.objectMapper
 import no.nav.helse.flex.utils.serialisertTilString
@@ -387,7 +391,8 @@ class KsgSykmeldingControllerTest : FakesTestOppsett() {
                 ?.size shouldBe 1
             respons.signaturDato shouldBe grunnlag.metadata.genDate
             respons.mottattTidspunkt shouldBe grunnlag.metadata.mottattDato
-            respons.status shouldBe "SENDT"
+            respons.status shouldBe KSGStatusDTO.SENDT_TIL_ARBEIDSGIVER
+            respons.validering.status shouldBe KSGRegelStatusDTO.OK
             respons.arbeidsgiverOrgnummer shouldBe "999999999"
             respons.arbeidssituasjon shouldBe KSGArbeidssituasjonDTO.ARBEIDSTAKER
             respons.pasientskjermbareOpplysninger.utdypendeOpplysninger.isNotEmpty() shouldBe true
@@ -395,6 +400,8 @@ class KsgSykmeldingControllerTest : FakesTestOppsett() {
             val sykmeldingJson = objectMapper.readTree(responsJson).at("/sykmeldinger/0")
             sykmeldingJson.at("/type").asString() shouldBe "XML"
             sykmeldingJson.at("/sykmelder/helsepersonellKategori").asString() shouldBe "LEGE"
+            sykmeldingJson.at("/status").asString() shouldBe "SENDT_TIL_ARBEIDSGIVER"
+            sykmeldingJson.at("/validering/status").asString() shouldBe "OK"
             sykmeldingJson.at("/arbeidssituasjon").asString() shouldBe "ARBEIDSTAKER"
             sykmeldingJson.at("/aktivitet/0/type").asString() shouldBe "AKTIVITET_IKKE_MULIG"
             sykmeldingJson.at("/aktivitet/0/aktivitetIkkeMulig/medisinskArsak/arsak/0").asString() shouldBe "TILSTAND_HINDRER_AKTIVITET"
@@ -423,6 +430,7 @@ class KsgSykmeldingControllerTest : FakesTestOppsett() {
                     "signaturDato",
                     "mottattTidspunkt",
                     "status",
+                    "validering",
                     "arbeidsgiverOrgnummer",
                     "arbeidssituasjon",
                 )
@@ -559,10 +567,58 @@ class KsgSykmeldingControllerTest : FakesTestOppsett() {
 
             val respons = objectMapper.readValue<KSGSykmeldingerResponse>(hentKSGSykmeldinger()).sykmeldinger.single()
 
-            respons.status shouldBe "APEN"
+            respons.status shouldBe KSGStatusDTO.APEN
             respons.arbeidsgiverOrgnummer shouldBe null
             respons.arbeidssituasjon shouldBe null
         }
+
+        @TestFactory
+        fun `skiller alle hendelsesstatuser direkte i statusfeltet`(): List<DynamicTest> =
+            HendelseStatus.entries.map { hendelseStatus ->
+                DynamicTest.dynamicTest("returnerer ${hendelseStatus.name}") {
+                    slettDatabase()
+                    pdlClientFake.reset()
+                    sykmeldingRepository.save(
+                        lagSykmelding(
+                            sykmeldingGrunnlag = lagSykmeldingGrunnlag(pasient = lagPasient(fnr = fnr)),
+                            hendelser = listOf(lagSykmeldingHendelse(status = hendelseStatus)),
+                        ),
+                    )
+
+                    val respons = objectMapper.readValue<KSGSykmeldingerResponse>(hentKSGSykmeldinger()).sykmeldinger.single()
+
+                    respons.status.name shouldBe hendelseStatus.name
+                }
+            }
+
+        @TestFactory
+        fun `returnerer valideringsstatus og regler for OK, PENDING og INVALID`(): List<DynamicTest> =
+            RuleType.entries.map { ruleType ->
+                DynamicTest.dynamicTest("returnerer ${ruleType.name}") {
+                    slettDatabase()
+                    pdlClientFake.reset()
+                    val validation = lagValidation(ruleType)
+                    sykmeldingRepository.save(
+                        lagSykmelding(
+                            sykmeldingGrunnlag = lagSykmeldingGrunnlag(pasient = lagPasient(fnr = fnr)),
+                            validation = validation,
+                        ),
+                    )
+
+                    val respons = objectMapper.readValue<KSGSykmeldingerResponse>(hentKSGSykmeldinger()).sykmeldinger.single()
+
+                    respons.validering.status.name shouldBe ruleType.name
+                    respons.validering.tidspunkt shouldBe validation.timestamp
+                    respons.validering.regler.size shouldBe validation.rules.size
+                    respons.validering.regler.zip(validation.rules).forEach { (dtoRegel, domeneRegel) ->
+                        dtoRegel.type.name shouldBe domeneRegel.type.name
+                        dtoRegel.navn shouldBe domeneRegel.name
+                        dtoRegel.valideringstype.name shouldBe domeneRegel.validationType.name
+                        dtoRegel.tidspunkt shouldBe domeneRegel.timestamp
+                        (dtoRegel.begrunnelse != null) shouldBe (domeneRegel.type != RuleType.OK)
+                    }
+                }
+            }
 
         @TestFactory
         fun `støtter alle sykmeldingsgrunnlag`(): List<DynamicTest> {

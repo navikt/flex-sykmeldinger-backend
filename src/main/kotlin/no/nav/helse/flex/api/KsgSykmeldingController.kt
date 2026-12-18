@@ -79,6 +79,8 @@ class KsgSykmeldingController(
                         type = it.sykmeldingGrunnlag.type,
                         sykmelder = (it.sykmeldingGrunnlag as? NorskSykmeldingGrunnlag)?.sykmelder,
                         signaturDato = it.sykmeldingGrunnlag.metadata.genDate,
+                        status = it.sisteHendelse().status,
+                        validation = it.validation,
                     )
                 },
             )

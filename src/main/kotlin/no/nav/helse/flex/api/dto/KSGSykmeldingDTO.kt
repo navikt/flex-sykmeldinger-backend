@@ -1,9 +1,18 @@
 package no.nav.helse.flex.api.dto
 
+import no.nav.helse.flex.sykmelding.tsm.InvalidRule
+import no.nav.helse.flex.sykmelding.tsm.OKRule
+import no.nav.helse.flex.sykmelding.tsm.PendingRule
+import no.nav.helse.flex.sykmelding.tsm.Reason
+import no.nav.helse.flex.sykmelding.tsm.Rule
+import no.nav.helse.flex.sykmelding.tsm.RuleType
 import no.nav.helse.flex.sykmelding.tsm.SykmeldingType
+import no.nav.helse.flex.sykmelding.tsm.ValidationResult
+import no.nav.helse.flex.sykmelding.tsm.ValidationType
 import no.nav.helse.flex.sykmelding.tsm.values.HelsepersonellKategori
 import no.nav.helse.flex.sykmelding.tsm.values.PersonIdType
 import no.nav.helse.flex.sykmelding.tsm.values.Sykmelder
+import no.nav.helse.flex.sykmeldinghendelse.HendelseStatus
 import java.time.LocalDate
 import java.time.OffsetDateTime
 
@@ -18,7 +27,8 @@ import java.time.OffsetDateTime
  * @property pasientskjermbareOpplysninger Opplysninger som skjules for pasienten når `skjermetForPasient` er `true`.
  * @property signaturDato Tidspunktet sykmeldingen ble generert/signert (`metadata.genDate`).
  * @property mottattTidspunkt Tidspunktet Nav mottok sykmeldingen (`metadata.mottattDato`).
- * @property status Gjeldende status fra siste hendelse (f.eks. `APEN`, `SENDT`, `AVBRUTT`, `BEKREFTET`).
+ * @property status Gjeldende status fra siste hendelse (`APEN`, `AVBRUTT`, `SENDT_TIL_NAV`, `SENDT_TIL_ARBEIDSGIVER`, `BEKREFTET_AVVIST` eller `UTGATT`).
+ * @property validering Resultat fra regelvalidering av sykmeldingen (`OK`, `PENDING` ved manuell behandling, eller `INVALID`).
  * @property arbeidsgiverOrgnummer Organisasjonsnummer arbeidsgiveren er knyttet til i siste hendelse, hvis satt.
  * @property arbeidssituasjon Brukerens oppgitte arbeidssituasjon i siste hendelse, hvis besvart.
  */
@@ -31,7 +41,8 @@ data class KSGSykmeldingDTO(
     val pasientskjermbareOpplysninger: KSGPasientskjermbareOpplysningerDTO,
     val signaturDato: OffsetDateTime,
     val mottattTidspunkt: OffsetDateTime,
-    val status: String,
+    val status: KSGStatusDTO,
+    val validering: KSGValideringDTO,
     val arbeidsgiverOrgnummer: String?,
     val arbeidssituasjon: KSGArbeidssituasjonDTO?,
 ) {
@@ -42,6 +53,8 @@ data class KSGSykmeldingDTO(
             type: SykmeldingType,
             sykmelder: Sykmelder?,
             signaturDato: OffsetDateTime,
+            status: HendelseStatus,
+            validation: ValidationResult,
         ): KSGSykmeldingDTO =
             KSGSykmeldingDTO(
                 sykmeldingId = sykmeldingId,
@@ -82,7 +95,8 @@ data class KSGSykmeldingDTO(
                     ),
                 signaturDato = signaturDato,
                 mottattTidspunkt = sykmeldingDto.mottattTidspunkt,
-                status = sykmeldingDto.sykmeldingStatus.statusEvent,
+                status = KSGStatusDTO.fra(status),
+                validering = KSGValideringDTO.fra(validation),
                 arbeidsgiverOrgnummer = sykmeldingDto.sykmeldingStatus.arbeidsgiver?.orgnummer,
                 arbeidssituasjon =
                     sykmeldingDto.sykmeldingStatus.brukerSvar
@@ -432,5 +446,116 @@ enum class KSGArbeidssituasjonDTO {
                 ArbeidssituasjonDTO.VERNEPLIKTIG -> VERNEPLIKTIG
                 ArbeidssituasjonDTO.ANNET -> ANNET
             }
+    }
+}
+
+enum class KSGStatusDTO {
+    APEN,
+    AVBRUTT,
+    SENDT_TIL_NAV,
+    SENDT_TIL_ARBEIDSGIVER,
+    BEKREFTET_AVVIST,
+    UTGATT,
+    ;
+
+    companion object {
+        fun fra(status: HendelseStatus): KSGStatusDTO =
+            when (status) {
+                HendelseStatus.APEN -> APEN
+                HendelseStatus.AVBRUTT -> AVBRUTT
+                HendelseStatus.SENDT_TIL_NAV -> SENDT_TIL_NAV
+                HendelseStatus.SENDT_TIL_ARBEIDSGIVER -> SENDT_TIL_ARBEIDSGIVER
+                HendelseStatus.BEKREFTET_AVVIST -> BEKREFTET_AVVIST
+                HendelseStatus.UTGATT -> UTGATT
+            }
+    }
+}
+
+/**
+ * Resultat fra regelvalidering av sykmeldingen.
+ *
+ * @property status Samlet utfall: `OK`, `PENDING` (avventer manuell behandling) eller `INVALID` (avvist).
+ * @property tidspunkt Tidspunktet for siste validering.
+ * @property regler Enkeltregler som inngår i valideringsresultatet.
+ */
+data class KSGValideringDTO(
+    val status: KSGRegelStatusDTO,
+    val tidspunkt: OffsetDateTime,
+    val regler: List<KSGRegelDTO>,
+) {
+    companion object {
+        fun fra(validation: ValidationResult): KSGValideringDTO =
+            KSGValideringDTO(
+                status = KSGRegelStatusDTO.fra(validation.status),
+                tidspunkt = validation.timestamp,
+                regler = validation.rules.map(KSGRegelDTO::fra),
+            )
+    }
+}
+
+enum class KSGRegelStatusDTO {
+    OK,
+    PENDING,
+    INVALID,
+    ;
+
+    companion object {
+        fun fra(type: RuleType): KSGRegelStatusDTO =
+            when (type) {
+                RuleType.OK -> OK
+                RuleType.PENDING -> PENDING
+                RuleType.INVALID -> INVALID
+            }
+    }
+}
+
+enum class KSGValideringstypeDTO {
+    AUTOMATIC,
+    MANUAL,
+    ;
+
+    companion object {
+        fun fra(type: ValidationType): KSGValideringstypeDTO =
+            when (type) {
+                ValidationType.AUTOMATIC -> AUTOMATIC
+                ValidationType.MANUAL -> MANUAL
+            }
+    }
+}
+
+data class KSGRegelDTO(
+    val type: KSGRegelStatusDTO,
+    val navn: String,
+    val valideringstype: KSGValideringstypeDTO,
+    val tidspunkt: OffsetDateTime,
+    val begrunnelse: KSGRegelBegrunnelseDTO?,
+) {
+    companion object {
+        fun fra(rule: Rule): KSGRegelDTO =
+            KSGRegelDTO(
+                type = KSGRegelStatusDTO.fra(rule.type),
+                navn = rule.name,
+                valideringstype = KSGValideringstypeDTO.fra(rule.validationType),
+                tidspunkt = rule.timestamp,
+                begrunnelse =
+                    when (rule) {
+                        is InvalidRule -> KSGRegelBegrunnelseDTO.fra(rule.reason)
+                        is PendingRule -> KSGRegelBegrunnelseDTO.fra(rule.reason)
+                        is OKRule -> null
+                    },
+            )
+    }
+}
+
+data class KSGRegelBegrunnelseDTO(
+    val sykmeldt: String,
+    val sykmelder: String,
+) {
+    companion object {
+        fun fra(reason: Reason): KSGRegelBegrunnelseDTO =
+            KSGRegelBegrunnelseDTO(
+                sykmeldt = reason.sykmeldt,
+                sykmelder = reason.sykmelder,
+            )
     }
 }
