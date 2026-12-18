@@ -34,6 +34,7 @@ import no.nav.helse.flex.sykmelding.tsm.SvarRestriksjon
 import no.nav.helse.flex.sykmelding.tsm.SykmeldingGrunnlag
 import no.nav.helse.flex.sykmelding.tsm.SykmeldingType
 import no.nav.helse.flex.sykmelding.tsm.UtdypendeSporsmal
+import no.nav.helse.flex.sykmelding.tsm.UtenlandskSykmeldingGrunnlag
 import no.nav.helse.flex.sykmelding.tsm.ValidationResult
 import no.nav.helse.flex.sykmelding.tsm.ValidationType
 import no.nav.helse.flex.sykmelding.tsm.values.HelsepersonellKategori
@@ -81,7 +82,11 @@ data class KSGSykmeldingDTO(
     companion object {
         fun fra(sykmelding: Sykmelding): KSGSykmeldingDTO {
             val grunnlag = sykmelding.sykmeldingGrunnlag
-            val norskGrunnlag = grunnlag as? NorskSykmeldingGrunnlag
+            val norskGrunnlag =
+                when (grunnlag) {
+                    is NorskSykmeldingGrunnlag -> grunnlag
+                    is UtenlandskSykmeldingGrunnlag -> null
+                }
             val sisteHendelse = sykmelding.sisteHendelse()
 
             return KSGSykmeldingDTO(
@@ -126,7 +131,7 @@ data class KSGSykmeldingDTO(
                                 .filter { SvarRestriksjon.SKJERMET_FOR_NAV !in it.restriksjoner }
                                 .map(KSGUtdypendeSporsmalDTO::fra)
                         }
-                else -> emptyList()
+                is UtenlandskSykmeldingGrunnlag -> emptyList()
             }
     }
 }
@@ -279,16 +284,63 @@ data class KSGSykmeldingsperiodeDTO(
 ) {
     companion object {
         fun fra(aktivitet: Aktivitet): KSGSykmeldingsperiodeDTO =
-            KSGSykmeldingsperiodeDTO(
-                fom = aktivitet.fom,
-                tom = aktivitet.tom,
-                gradert = (aktivitet as? Gradert)?.let(KSGGradertDTO::fra),
-                behandlingsdager = (aktivitet as? Behandlingsdager)?.antallBehandlingsdager,
-                innspillTilArbeidsgiver = (aktivitet as? Avventende)?.innspillTilArbeidsgiver,
-                type = KSGPeriodetypeDTO.fra(aktivitet.type),
-                aktivitetIkkeMulig = (aktivitet as? AktivitetIkkeMulig)?.let(KSGAktivitetIkkeMuligDTO::fra),
-                reisetilskudd = aktivitet is Reisetilskudd,
-            )
+            when (aktivitet) {
+                is AktivitetIkkeMulig ->
+                    KSGSykmeldingsperiodeDTO(
+                        fom = aktivitet.fom,
+                        tom = aktivitet.tom,
+                        gradert = null,
+                        behandlingsdager = null,
+                        innspillTilArbeidsgiver = null,
+                        type = KSGPeriodetypeDTO.AKTIVITET_IKKE_MULIG,
+                        aktivitetIkkeMulig = KSGAktivitetIkkeMuligDTO.fra(aktivitet),
+                        reisetilskudd = false,
+                    )
+                is Avventende ->
+                    KSGSykmeldingsperiodeDTO(
+                        fom = aktivitet.fom,
+                        tom = aktivitet.tom,
+                        gradert = null,
+                        behandlingsdager = null,
+                        innspillTilArbeidsgiver = aktivitet.innspillTilArbeidsgiver,
+                        type = KSGPeriodetypeDTO.AVVENTENDE,
+                        aktivitetIkkeMulig = null,
+                        reisetilskudd = false,
+                    )
+                is Behandlingsdager ->
+                    KSGSykmeldingsperiodeDTO(
+                        fom = aktivitet.fom,
+                        tom = aktivitet.tom,
+                        gradert = null,
+                        behandlingsdager = aktivitet.antallBehandlingsdager,
+                        innspillTilArbeidsgiver = null,
+                        type = KSGPeriodetypeDTO.BEHANDLINGSDAGER,
+                        aktivitetIkkeMulig = null,
+                        reisetilskudd = false,
+                    )
+                is Gradert ->
+                    KSGSykmeldingsperiodeDTO(
+                        fom = aktivitet.fom,
+                        tom = aktivitet.tom,
+                        gradert = KSGGradertDTO.fra(aktivitet),
+                        behandlingsdager = null,
+                        innspillTilArbeidsgiver = null,
+                        type = KSGPeriodetypeDTO.GRADERT,
+                        aktivitetIkkeMulig = null,
+                        reisetilskudd = false,
+                    )
+                is Reisetilskudd ->
+                    KSGSykmeldingsperiodeDTO(
+                        fom = aktivitet.fom,
+                        tom = aktivitet.tom,
+                        gradert = null,
+                        behandlingsdager = null,
+                        innspillTilArbeidsgiver = null,
+                        type = KSGPeriodetypeDTO.REISETILSKUDD,
+                        aktivitetIkkeMulig = null,
+                        reisetilskudd = true,
+                    )
+            }
     }
 }
 
