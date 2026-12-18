@@ -9,7 +9,6 @@ import no.nav.helse.flex.domain.AuditEntry
 import no.nav.helse.flex.domain.EventType
 import no.nav.helse.flex.gateways.AuditLogProducer
 import no.nav.helse.flex.sykmelding.SykmeldingLeser
-import no.nav.helse.flex.sykmelding.tsm.NorskSykmeldingGrunnlag
 import no.nav.helse.flex.utils.logger
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.http.CacheControl
@@ -24,7 +23,6 @@ import java.time.Instant
 
 @RestController
 class KsgSykmeldingController(
-    private val sykmeldingDtoKonverterer: SykmeldingDtoKonverterer,
     private val sykmeldingLeser: SykmeldingLeser,
     private val tokenValideringService: TokenValideringService,
     private val identService: IdentService,
@@ -72,17 +70,7 @@ class KsgSykmeldingController(
         val sykmeldinger = sykmeldingLeser.hentAlleSykmeldinger(identer)
         val respons =
             KSGSykmeldingerResponse(
-                sykmeldinger.map {
-                    KSGSykmeldingDTO.fra(
-                        sykmeldingDto = sykmeldingDtoKonverterer.konverter(it),
-                        sykmeldingId = it.sykmeldingId,
-                        type = it.sykmeldingGrunnlag.type,
-                        sykmelder = (it.sykmeldingGrunnlag as? NorskSykmeldingGrunnlag)?.sykmelder,
-                        signaturDato = it.sykmeldingGrunnlag.metadata.genDate,
-                        status = it.sisteHendelse().status,
-                        validation = it.validation,
-                    )
-                },
+                sykmeldinger.map(KSGSykmeldingDTO::fra),
             )
 
         return ResponseEntity
