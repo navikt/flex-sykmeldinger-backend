@@ -41,6 +41,7 @@ spec:
       claims:
         groups:
         - id: {{flex_group_id}}
+        - id: {{ksg_lesetilgang_group_id}}
   kafka:
     pool: {{kafkaPool}}
   tokenx:
@@ -55,6 +56,8 @@ spec:
         - application: sykepengesoknad-backend
         - application: logging
           namespace: nais-system
+        - application: populasjonstilgangskontroll
+          namespace: tilgangsmaskin
       external:
     {{#each external-host}}
         - host: {{this}}
@@ -71,6 +74,11 @@ spec:
           permissions:
             scopes:
               - "flex-internal"
+        - application: ksg-saksbehandling-backend
+          namespace: sykepenger-ksg
+          permissions:
+            scopes:
+              - "ksg-sykmeldinger"
   observability:
     autoInstrumentation:
       enabled: true

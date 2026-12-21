@@ -2,7 +2,11 @@ package no.nav.helse.flex.api
 
 import jakarta.servlet.http.HttpServletRequest
 import no.nav.helse.flex.api.dto.FlexInternalSykmeldingDto
-import no.nav.helse.flex.config.*
+import no.nav.helse.flex.config.IdentService
+import no.nav.helse.flex.config.Roles
+import no.nav.helse.flex.config.Scopes
+import no.nav.helse.flex.config.TokenValideringService
+import no.nav.helse.flex.config.getToken
 import no.nav.helse.flex.domain.AuditEntry
 import no.nav.helse.flex.domain.EventType
 import no.nav.helse.flex.gateways.AuditLogProducer

@@ -118,6 +118,7 @@ enum class Scopes(
     val value: String,
 ) {
     SCOPE_FLEX_INTERNAL("flex-internal"),
+    SCOPE_KSG_SYKMELDINGER("ksg-sykmeldinger"),
 }
 
 fun HttpServletRequest.getToken(): String? =

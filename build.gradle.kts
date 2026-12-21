@@ -31,6 +31,7 @@ val opentelemetryApiVersion = "1.68.0"
 val opentelemetryInstrumentationVersion = "2.34.0"
 val unleashVersion = "12.3.3"
 val mockWebServerVersion = "5.5.1"
+val populasjonstilgangskontrollVersion = "20261029.1843"
 
 dependencies {
     implementation(platform("org.jetbrains.kotlin:kotlin-bom"))
@@ -55,6 +56,9 @@ dependencies {
     implementation("io.getunleash:unleash-client-java:$unleashVersion")
     implementation("io.opentelemetry:opentelemetry-api:$opentelemetryApiVersion")
     implementation("io.opentelemetry.instrumentation:opentelemetry-instrumentation-annotations:$opentelemetryInstrumentationVersion")
+    implementation(
+        "com.github.navikt.tbd-libs:populasjonstilgangskontroll-provider-tilgangsmaskinen:$populasjonstilgangskontrollVersion",
+    )
     implementation("org.aspectj:aspectjweaver")
 
     testImplementation("org.springframework.boot:spring-boot-starter-webmvc-test")

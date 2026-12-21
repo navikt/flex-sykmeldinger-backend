@@ -12,7 +12,11 @@ import org.springframework.scheduling.annotation.EnableScheduling
 @SpringBootApplication
 @EnableCaching
 @EnableJwtTokenValidation(
-    ignore = ["org.springframework", "no.nav.helse.flex.api.SykmeldingTexasController"],
+    ignore = [
+        "org.springframework",
+        "no.nav.helse.flex.api.SykmeldingTexasController",
+        "no.nav.helse.flex.api.KsgSykmeldingController",
+    ],
 )
 class Application
 
