@@ -5,6 +5,7 @@ import no.nav.helse.flex.arbeidsforhold.ArbeidsforholdRepositoryFake
 import no.nav.helse.flex.narmesteleder.NarmesteLederRepository
 import no.nav.helse.flex.narmesteleder.NarmesteLederRepositoryFake
 import no.nav.helse.flex.optin.OptInDbRepository
+import no.nav.helse.flex.outbox.OutboxDbRepository
 import no.nav.helse.flex.sykmelding.SykmeldingDbRepository
 import no.nav.helse.flex.sykmelding.SykmeldingHendelseDbRepository
 import no.nav.helse.flex.sykmelding.SykmeldingLeser
@@ -38,6 +39,9 @@ class FakesTestConfig {
 
     @Bean
     fun optInDbRepository(): OptInDbRepository = OptInDbRepositoryFake()
+
+    @Bean
+    fun outboxDbRepository(): OutboxDbRepository = OutboxDbRepositoryFake()
 
     @Bean
     fun advisoryLock(): AdvisoryLockFake = AdvisoryLockFake()
