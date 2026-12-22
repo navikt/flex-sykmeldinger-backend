@@ -95,4 +95,4 @@ PDL_BASE_URL: "url"
 FLEX_SYKETILFELLE_URL: "url"
 SYKEPENGESOKNAD_BACKEND_URL: "url"
 # Jobben kalles direkte i OutboxOppryddingJobTest, og skal ikke slette testrader på egen hånd.
-outbox.opprydding.initial-delay-ms: 86400000
+outbox.opprydding.cron: "-"
