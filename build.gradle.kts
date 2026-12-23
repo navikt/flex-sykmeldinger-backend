@@ -31,7 +31,7 @@ val opentelemetryApiVersion = "1.68.0"
 val opentelemetryInstrumentationVersion = "2.34.0"
 val unleashVersion = "12.3.3"
 val mockWebServerVersion = "5.5.1"
-val populasjonstilgangskontrollVersion = "20261029.1843"
+val populasjonstilgangskontrollVersion = "20261213.0952"
 
 dependencies {
     implementation(platform("org.jetbrains.kotlin:kotlin-bom"))
