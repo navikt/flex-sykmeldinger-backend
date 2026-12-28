@@ -189,7 +189,7 @@ class SykmeldingOptInServiceTest : FakesTestOppsett() {
                 ),
             )
 
-            runCatching { sykmeldingOptInService.behandleOptIn(sykmeldingId = "1", identer = PersonIdenter("feil-fnr")) }
+            val _ = runCatching { sykmeldingOptInService.behandleOptIn(sykmeldingId = "1", identer = PersonIdenter("feil-fnr")) }
 
             sykepengesoknadBackendClient.antallOpprettOptInKall() shouldBe 0
         }
@@ -232,7 +232,7 @@ class SykmeldingOptInServiceTest : FakesTestOppsett() {
                 ),
             )
 
-            runCatching { sykmeldingOptInService.behandleOptIn(sykmeldingId = "1", identer = PersonIdenter("fnr")) }
+            val _ = runCatching { sykmeldingOptInService.behandleOptIn(sykmeldingId = "1", identer = PersonIdenter("fnr")) }
 
             sykepengesoknadBackendClient.antallOpprettOptInKall() shouldBe 0
         }
